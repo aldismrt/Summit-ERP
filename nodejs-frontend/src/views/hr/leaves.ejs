@@ -1,0 +1,94 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">Izin & Cuti</h1></div>
+  <a href="/hr" class="btn btn-secondary"><i class="ti ti-arrow-left"></i> HR</a>
+</div>
+
+<!-- Form Pengajuan Izin -->
+<div class="card mb-4">
+  <div class="card-header"><span class="card-title"><i class="ti ti-plus"></i> Ajukan Izin/Cuti</span></div>
+  <div class="card-body">
+    <form method="POST" action="/hr/leaves">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Karyawan <span class="required">*</span></label>
+          <select name="user_id" class="form-control" required>
+            <option value="">-- Pilih Karyawan --</option>
+            <% (employees||[]).forEach(e => { %><option value="<%= e.id %>"><%= e.name %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jenis Izin <span class="required">*</span></label>
+          <select name="type" class="form-control" required>
+            <option value="sick">🤒 Sakit</option>
+            <option value="annual">🏖️ Cuti Tahunan</option>
+            <option value="emergency">🚨 Darurat</option>
+            <option value="unpaid">💸 Tanpa Bayaran</option>
+            <option value="other">📋 Lainnya</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Dari Tanggal <span class="required">*</span></label>
+          <input type="date" name="start_date" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sampai Tanggal <span class="required">*</span></label>
+          <input type="date" name="end_date" class="form-control" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Alasan <span class="required">*</span></label>
+        <textarea name="reason" class="form-control" rows="2" required placeholder="Jelaskan alasan izin..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="ti ti-send"></i> Ajukan</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="ti ti-list"></i> Daftar Izin/Cuti</span>
+    <form method="GET" style="display:flex;gap:8px">
+      <select name="status" class="form-control" style="width:130px" onchange="this.form.submit()">
+        <option value="">Semua Status</option>
+        <% ['pending','approved','rejected'].forEach(s => { %><option value="<%= s %>" <%= query?.status===s?'selected':'' %>><%= s.charAt(0).toUpperCase()+s.slice(1) %></option><% }) %>
+      </select>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Karyawan</th><th>Tipe</th><th>Mulai</th><th>Selesai</th><th>Hari</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% (leaves||[]).forEach(l => { %>
+        <tr>
+          <td class="fw-600"><%= l.user?.name||'-' %></td>
+          <td><span class="badge badge-blue"><%= l.type %></span></td>
+          <td class="text-sm"><%= l.start_date %></td>
+          <td class="text-sm"><%= l.end_date %></td>
+          <td class="fw-600"><%= l.days %></td>
+          <td class="text-sm text-muted" style="max-width:180px"><%= l.reason?.slice(0,60) %></td>
+          <td><span class="badge <%= l.status==='approved'?'badge-green':l.status==='rejected'?'badge-red':'badge-amber' %>"><%= l.status %></span></td>
+          <td>
+            <% if (l.status==='pending') { %>
+            <div class="flex gap-8">
+              <form method="POST" action="/hr/leaves/<%= l.id %>/approve" style="display:inline">
+                <input type="hidden" name="status" value="approved">
+                <button class="btn btn-xs btn-primary" title="Setujui"><i class="ti ti-check"></i></button>
+              </form>
+              <form method="POST" action="/hr/leaves/<%= l.id %>/approve" style="display:inline">
+                <input type="hidden" name="status" value="rejected">
+                <button class="btn btn-xs btn-danger" title="Tolak"><i class="ti ti-x"></i></button>
+              </form>
+            </div>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+        <% if (!leaves?.length) { %><tr><td colspan="8" style="text-align:center;padding:20px" class="text-muted">Belum ada data izin</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<div class="page-header"><div><h1 class="page-title">Karyawan</h1></div><a href="/employees/new" class="btn btn-primary"><i class="ti ti-plus"></i> Tambah Karyawan</a></div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Telepon</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% (users||[]).forEach(u => { %>
+        <tr>
+          <td class="fw-600"><%= u.name %></td>
+          <td class="text-sm text-muted"><%= u.email %></td>
+          <td><span class="badge <%= u.role==='owner'?'badge-gold':u.role==='admin'?'badge-purple':u.role==='kasir'?'badge-blue':'badge-gray' %>"><%= u.role %></span></td>
+          <td><%= u.phone||'-' %></td>
+          <td><span class="badge <%= u.is_active?'badge-green':'badge-red' %>"><%= u.is_active?'Aktif':'Nonaktif' %></span></td>
+          <td><div class="flex gap-8">
+            <a href="/employees/<%= u.id %>/edit" class="btn btn-xs btn-warning"><i class="ti ti-edit"></i></a>
+            <form method="POST" action="/employees/<%= u.id %>?_method=DELETE" onsubmit="return confirmDelete('<%= u.name %>')" style="display:inline">
+              <button class="btn btn-xs btn-danger"><i class="ti ti-trash"></i></button>
+            </form>
+          </div></td>
+        </tr>
+        <% }) %>
+        <% if (!users?.length) { %><tr><td colspan="6" style="text-align:center;padding:30px" class="text-muted">Belum ada karyawan</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,18 @@
+# Laravel
+laravel-api/vendor/
+laravel-api/.env
+laravel-api/storage/logs/*.log
+laravel-api/storage/framework/cache/data/
+laravel-api/storage/framework/sessions/
+laravel-api/storage/framework/views/
+laravel-api/bootstrap/cache/*.php
+
+# Node.js
+nodejs-frontend/node_modules/
+nodejs-frontend/.env
+
+# OS
+.DS_Store
+Thumbs.db
+*.zip
+*.log

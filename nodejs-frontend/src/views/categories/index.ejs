@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<div class="page-header"><div><h1 class="page-title">Kategori Produk</h1></div><a href="/categories/new" class="btn btn-primary"><i class="ti ti-plus"></i> Tambah</a></div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Icon</th><th>Nama</th><th>Slug</th><th>Produk</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% (categories||[]).forEach(c => { %>
+        <tr>
+          <td style="font-size:18px"><i class="ti <%= c.icon||'ti-tag' %>"></i></td>
+          <td class="fw-600"><%= c.name %></td>
+          <td class="mono text-xs text-muted"><%= c.slug %></td>
+          <td><%= c.products?.length||0 %></td>
+          <td><span class="badge <%= c.is_active?'badge-green':'badge-gray' %>"><%= c.is_active?'Aktif':'Nonaktif' %></span></td>
+          <td><div class="flex gap-8">
+            <form method="POST" action="/categories/<%= c.id %>?_method=PUT" style="display:inline">
+              <input type="hidden" name="is_active" value="<%= c.is_active?'false':'true' %>">
+              <button class="btn btn-xs btn-warning"><i class="ti ti-refresh"></i></button>
+            </form>
+            <form method="POST" action="/categories/<%= c.id %>?_method=DELETE" onsubmit="return confirmDelete('<%= c.name %>')" style="display:inline">
+              <button class="btn btn-xs btn-danger"><i class="ti ti-trash"></i></button>
+            </form>
+          </div></td>
+        </tr>
+        <% }) %>
+        <% if (!categories?.length) { %><tr><td colspan="6" style="text-align:center;padding:30px" class="text-muted">Belum ada kategori</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

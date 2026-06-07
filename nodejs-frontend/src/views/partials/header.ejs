@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> — <%= appName %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="layout">
+
+  <!-- ─── Sidebar ────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">⛰️</span>
+      <div>
+        <div class="logo-text">Summit ERP</div>
+        <div class="logo-sub">Toko Alat Mendaki</div>
+      </div>
+    </div>
+
+    <nav>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Utama</div>
+        <a href="/dashboard" class="sidebar-link <%= currentPath.startsWith('/dashboard') ? 'active' : '' %>">
+          <i class="ti ti-layout-dashboard"></i> Dashboard
+        </a>
+        <a href="/pos" class="sidebar-link <%= currentPath.startsWith('/pos') ? 'active' : '' %>">
+          <i class="ti ti-cash-register"></i> Kasir / POS
+        </a>
+        <a href="/transactions" class="sidebar-link <%= currentPath.startsWith('/transactions') ? 'active' : '' %>">
+          <i class="ti ti-receipt"></i> Transaksi
+        </a>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Inventory</div>
+        <a href="/products" class="sidebar-link <%= currentPath.startsWith('/products') ? 'active' : '' %>">
+          <i class="ti ti-package"></i> Produk
+        </a>
+        <a href="/categories" class="sidebar-link <%= currentPath.startsWith('/categories') ? 'active' : '' %>">
+          <i class="ti ti-tag"></i> Kategori
+        </a>
+        <a href="/suppliers" class="sidebar-link <%= currentPath.startsWith('/suppliers') ? 'active' : '' %>">
+          <i class="ti ti-truck"></i> Supplier
+        </a>
+        <a href="/purchases" class="sidebar-link <%= currentPath.startsWith('/purchases') ? 'active' : '' %>">
+          <i class="ti ti-shopping-cart"></i> Pembelian (PO)
+        </a>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Layanan</div>
+        <a href="/rentals" class="sidebar-link <%= currentPath.startsWith('/rentals') ? 'active' : '' %>">
+          <i class="ti ti-tent"></i> Rental Alat
+        </a>
+        <a href="/services" class="sidebar-link <%= currentPath.startsWith('/services') ? 'active' : '' %>">
+          <i class="ti ti-tools"></i> Servis Alat
+        </a>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">CRM</div>
+        <a href="/customers" class="sidebar-link <%= currentPath.startsWith('/customers') ? 'active' : '' %>">
+          <i class="ti ti-users"></i> Pelanggan
+        </a>
+        <a href="/promotions" class="sidebar-link <%= currentPath.startsWith('/promotions') ? 'active' : '' %>">
+          <i class="ti ti-discount-2"></i> Promo & Diskon
+        </a>
+      </div>
+
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">HR & Karyawan</div>
+        <a href="/hr" class="sidebar-link <%= currentPath === '/hr' ? 'active' : '' %>">
+          <i class="ti ti-users-group"></i> HR Dashboard
+        </a>
+        <a href="/hr/attendance" class="sidebar-link <%= currentPath.startsWith('/hr/attendance') ? 'active' : '' %>">
+          <i class="ti ti-calendar-check"></i> Absensi
+        </a>
+        <a href="/hr/kiosk" class="sidebar-link <%= currentPath.startsWith('/hr/kiosk') ? 'active' : '' %>">
+          <i class="ti ti-fingerprint"></i> Kiosk Absen
+        </a>
+        <a href="/hr/leaves" class="sidebar-link <%= currentPath.startsWith('/hr/leaves') ? 'active' : '' %>">
+          <i class="ti ti-calendar-event"></i> Izin & Cuti
+        </a>
+        <a href="/hr/payroll" class="sidebar-link <%= currentPath.startsWith('/hr/payroll') ? 'active' : '' %>">
+          <i class="ti ti-cash"></i> Penggajian
+        </a>
+        <a href="/hr/salary-setup" class="sidebar-link <%= currentPath.startsWith('/hr/salary-setup') ? 'active' : '' %>">
+          <i class="ti ti-settings-dollar"></i> Setup Gaji
+        </a>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Manajemen</div>
+        <a href="/reports" class="sidebar-link <%= currentPath.startsWith('/reports') ? 'active' : '' %>">
+          <i class="ti ti-chart-bar"></i> Laporan
+        </a>
+        <a href="/employees" class="sidebar-link <%= currentPath.startsWith('/employees') ? 'active' : '' %>">
+          <i class="ti ti-id-badge"></i> Karyawan
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+
+
+  <!-- ─── Main ──────────────────────────────────────── -->
+  <div class="main">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-title"><%= title %></div>
+      <div class="topbar-actions">
+        <a href="/pos" class="btn btn-primary btn-sm no-print">
+          <i class="ti ti-cash-register"></i> Kasir
+        </a>
+        <a href="/reports" class="topbar-icon-btn" title="Laporan"><i class="ti ti-chart-bar"></i></a>
+        <div class="topbar-user">
+          <div class="user-avatar">A</div>
+          Admin
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <% if (success) { %>
+        <div class="alert alert-success">
+          <i class="ti ti-circle-check"></i> <%- success %>
+          <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+      <% } %>
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <i class="ti ti-alert-circle"></i> <%- error %>
+          <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+      <% } %>

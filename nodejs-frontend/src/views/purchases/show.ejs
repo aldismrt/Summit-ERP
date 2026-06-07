@@ -1,0 +1,76 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/purchases">← Purchase Order</a></div>
+<div class="page-header">
+  <div><h1 class="page-title"><%= po.po_number %></h1><p class="page-subtitle"><%= po.supplier?.name %> · <span class="badge <%= po.status==='received'?'badge-green':po.status==='sent'?'badge-blue':'badge-gray' %>"><%= po.status %></span></p></div>
+  <% if (['sent','partial','draft'].includes(po.status)) { %>
+  <button onclick="document.getElementById('receiveModal').style.display='flex'" class="btn btn-primary"><i class="ti ti-package-import"></i> Terima Barang</button>
+  <% } %>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Detail PO</span></div>
+    <div class="card-body">
+      <table style="width:100%;font-size:13px">
+        <tr><td class="text-muted" style="padding:5px 0;width:40%">Supplier</td><td class="fw-600"><%= po.supplier?.name %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Tgl Order</td><td><%= po.order_date %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Tgl Estimasi</td><td><%= po.expected_date||'-' %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Total</td><td class="fw-700 color-green text-lg"><%= formatRp(po.total) %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Status Bayar</td><td><span class="badge <%= po.payment_status==='paid'?'badge-green':po.payment_status==='partial'?'badge-amber':'badge-red' %>"><%= po.payment_status %></span></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Dibuat Oleh</td><td><%= po.user?.name||'-' %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Catatan</td><td><%= po.notes||'-' %></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="ti ti-list"></i> Item PO</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Produk</th><th>Dipesan</th><th>Diterima</th><th class="td-right">Subtotal</th></tr></thead>
+        <tbody>
+          <% (po.items||[]).forEach(item => { %>
+          <tr>
+            <td class="fw-600"><%= item.product_name %></td>
+            <td><%= item.qty_ordered %></td>
+            <td><span class="<%= item.qty_received >= item.qty_ordered ? 'color-green' : item.qty_received > 0 ? 'color-amber' : 'color-red' %> fw-600"><%= item.qty_received %></span></td>
+            <td class="td-right fw-600"><%= formatRp(item.subtotal) %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+        <tfoot><tr><td colspan="3" class="td-right fw-700">TOTAL</td><td class="td-right fw-700 color-green"><%= formatRp(po.total) %></td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+<!-- Receive Modal -->
+<div id="receiveModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px;width:500px;max-height:80vh;overflow-y:auto">
+    <h3 class="fw-700 mb-4"><i class="ti ti-package-import"></i> Penerimaan Barang</h3>
+    <form method="POST" action="/purchases/<%= po.id %>/receive" id="receiveForm">
+      <table style="width:100%;margin-bottom:16px">
+        <thead><tr><th style="padding:6px;font-size:12px">Produk</th><th style="padding:6px;font-size:12px">Dipesan</th><th style="padding:6px;font-size:12px">Terima</th></tr></thead>
+        <tbody>
+          <% (po.items||[]).filter(i=>i.qty_received<i.qty_ordered).forEach((item,i) => { %>
+          <tr>
+            <td style="padding:6px;font-size:13px"><%= item.product_name %></td>
+            <td style="padding:6px;font-size:13px"><%= item.qty_ordered %></td>
+            <td style="padding:6px"><input type="number" name="qty_<%= item.id %>" class="form-control" value="<%= item.qty_ordered-item.qty_received %>" min="0" max="<%= item.qty_ordered-item.qty_received %>" data-item-id="<%= item.id %>" style="width:80px"></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <input type="hidden" name="items" id="receiveItemsInput">
+      <div class="flex gap-8">
+        <button type="button" onclick="document.getElementById('receiveModal').style.display='none'" class="btn btn-ghost">Batal</button>
+        <button type="submit" onclick="buildReceiveItems()" class="btn btn-primary"><i class="ti ti-check"></i> Konfirmasi Penerimaan</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function buildReceiveItems() {
+  const inputs = document.querySelectorAll('[data-item-id]');
+  const items = Array.from(inputs).map(inp => ({ item_id: inp.dataset.itemId, qty_received: parseInt(inp.value)||0 }));
+  document.getElementById('receiveItemsInput').value = JSON.stringify(items);
+}
+</script>
+<%- include('../partials/footer') %>

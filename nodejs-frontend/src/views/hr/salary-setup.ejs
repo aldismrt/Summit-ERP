@@ -1,0 +1,71 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">Setup Gaji Karyawan</h1></div>
+  <a href="/hr" class="btn btn-secondary"><i class="ti ti-arrow-left"></i> HR</a>
+</div>
+<div class="grid-2">
+  <!-- Form Setup Gaji -->
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="ti ti-plus"></i> Set Gaji Karyawan</span></div>
+    <div class="card-body">
+      <form method="POST" action="/hr/salary-setup">
+        <div class="form-group">
+          <label class="form-label">Karyawan <span class="required">*</span></label>
+          <select name="user_id" class="form-control" required>
+            <option value="">-- Pilih Karyawan --</option>
+            <% (employees||[]).forEach(e => { %><option value="<%= e.id %>"><%= e.name %> (<%= e.role %>)</option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipe Penggajian</label>
+          <select name="pay_type" class="form-control">
+            <option value="monthly">Bulanan</option>
+            <option value="daily">Harian</option>
+            <option value="hourly">Per Jam</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gaji Pokok (Rp) <span class="required">*</span></label>
+          <input type="number" name="basic_salary" class="form-control" min="0" required placeholder="0">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Upah Harian (Rp)</label>
+            <input type="number" name="daily_rate" class="form-control" min="0" placeholder="Auto-hitung">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Upah Lembur/Jam (Rp)</label>
+            <input type="number" name="hourly_rate" class="form-control" min="0" placeholder="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jatah Cuti (hari/tahun)</label>
+          <input type="number" name="leave_quota" class="form-control" value="12" min="0" style="max-width:120px">
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy"></i> Simpan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Daftar Gaji -->
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="ti ti-list"></i> Daftar Gaji Karyawan</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Karyawan</th><th>Tipe</th><th>Gaji Pokok</th><th>Cuti</th></tr></thead>
+        <tbody>
+          <% (salaries||[]).forEach(s => { %>
+          <tr>
+            <td><div class="fw-600"><%= s.user?.name||'-' %></div><div class="text-xs text-muted"><%= s.user?.role %></div></td>
+            <td><span class="badge badge-blue"><%= s.pay_type %></span></td>
+            <td class="fw-600 color-green"><%= formatRp(s.basic_salary) %></td>
+            <td class="text-sm"><%= s.leave_used||0 %>/<%= s.leave_quota %> hari</td>
+          </tr>
+          <% }) %>
+          <% if (!salaries?.length) { %><tr><td colspan="4" style="text-align:center;padding:20px" class="text-muted">Belum ada data gaji</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

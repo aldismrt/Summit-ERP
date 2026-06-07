@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/services">← Servis</a></div>
+<div style="max-width:700px">
+  <div class="page-header"><h1 class="page-title">Terima Alat Servis</h1></div>
+  <form method="POST" action="/services">
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-user"></i> Data Pemilik Alat</div>
+      <div class="form-group"><label class="form-label">Pelanggan</label>
+        <select name="customer_id" class="form-control">
+          <option value="">-- Pelanggan Umum / Tanpa Member --</option>
+          <% customers.forEach(c => { %><option value="<%= c.id %>"><%= c.member_code %> — <%= c.name %> (<%=c.phone%>)</option><% }) %>
+        </select>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-tools"></i> Detail Alat</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nama Alat <span class="required">*</span></label><input type="text" name="item_name" class="form-control" value="<%= service?.item_name||'' %>" placeholder="Carrier, Tenda, Sepatu..." required></div>
+        <div class="form-group"><label class="form-label">Brand / Merk</label><input type="text" name="item_brand" class="form-control" value="<%= service?.item_brand||'' %>" placeholder="Eiger, Consina..."></div>
+      </div>
+      <div class="form-group"><label class="form-label">Keluhan Pelanggan <span class="required">*</span></label><textarea name="complaint" class="form-control" rows="3" required placeholder="Deskripsikan masalah yang dialami..."><%= service?.complaint||'' %></textarea></div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-cash"></i> Estimasi</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Estimasi Biaya (Rp)</label><input type="number" name="estimated_cost" class="form-control" value="<%= service?.estimated_cost||'' %>" min="0"></div>
+        <div class="form-group"><label class="form-label">Estimasi Selesai</label><input type="date" name="estimated_done_date" class="form-control" value="<%= service?.estimated_done_date||'' %>"></div>
+      </div>
+    </div>
+    <div class="flex gap-8">
+      <a href="/services" class="btn btn-ghost">Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="ti ti-clipboard-check"></i> Terima Servis</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

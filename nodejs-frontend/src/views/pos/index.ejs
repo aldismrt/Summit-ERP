@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasir / POS — Summit ERP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body{overflow:hidden}
+    .pos-wrap{display:flex;height:100vh}
+    .pos-left{flex:1;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--border);overflow:hidden}
+    .pos-right{width:385px;display:flex;flex-direction:column;background:var(--bg-2);overflow:hidden}
+  </style>
+</head>
+<body>
+<div class="pos-wrap">
+
+  <!-- LEFT -->
+  <div class="pos-left">
+    <div style="height:54px;background:var(--bg-2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0">
+      <a href="/dashboard" class="btn btn-ghost btn-sm"><i class="ti ti-arrow-left"></i> Dashboard</a>
+      <span style="font-weight:700;font-size:15px">⛰️ Kasir / POS</span>
+      <span style="margin-left:auto;font-size:12px;color:var(--text-2)" id="clock"></span>
+    </div>
+    <div style="padding:10px 12px;border-bottom:1px solid var(--border);display:flex;gap:8px;flex-shrink:0">
+      <div style="position:relative;flex:1">
+        <i class="ti ti-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:14px;pointer-events:none"></i>
+        <input id="searchInput" type="text" class="form-control" style="padding-left:32px" placeholder="Cari produk atau scan barcode..." autocomplete="off" autofocus>
+      </div>
+      <select id="catFilter" class="form-control" style="width:155px">
+        <option value="">Semua Kategori</option>
+        <% categories.forEach(c=>{%><option value="<%=c.id%>"><%=c.name%></option><%})%>
+      </select>
+    </div>
+    <div id="grid" style="flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;align-content:start">
+      <div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--text-3)"><i class="ti ti-search" style="font-size:2.5rem;display:block;margin-bottom:10px;opacity:.2"></i>Ketik untuk mencari produk...</div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="pos-right">
+    <div style="padding:11px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+      <span style="font-weight:700;font-size:14px"><i class="ti ti-shopping-cart"></i> Keranjang</span>
+      <button onclick="clearCart()" class="btn btn-ghost btn-xs" style="color:var(--danger)"><i class="ti ti-trash"></i> Kosongkan</button>
+    </div>
+    <div style="padding:8px 12px;border-bottom:1px solid var(--border);flex-shrink:0">
+      <select id="custSelect" class="form-control" style="font-size:12px" onchange="lookupMember()">
+        <option value="">👤 Tanpa Member</option>
+        <% customers.forEach(c=>{%><option value="<%=c.id%>" data-tier="<%=c.tier%>" data-points="<%=c.points%>"><%=c.member_code%> — <%=c.name%></option><%})%>
+      </select>
+      <div id="memberInfo" style="display:none;margin-top:6px;font-size:11px;padding:5px 10px;background:var(--bg-input);border-radius:var(--r)"></div>
+    </div>
+    <div id="cartItems" style="flex:1;overflow-y:auto;padding:8px">
+      <div id="emptyCart" style="text-align:center;padding:40px;color:var(--text-3);font-size:13px"><i class="ti ti-shopping-cart-off" style="font-size:2rem;display:block;margin-bottom:8px;opacity:.3"></i>Keranjang kosong</div>
+    </div>
+    <div style="padding:10px 14px;border-top:1px solid var(--border);background:var(--bg-card);flex-shrink:0">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span class="text-muted">Subtotal</span><span id="subtotal">Rp 0</span></div>
+      <div id="discRow" style="display:none;justify-content:space-between;font-size:13px;margin-bottom:5px;color:var(--danger)"><span>Diskon</span><span id="discAmt">-Rp 0</span></div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <input id="promoInput" type="text" class="form-control" placeholder="Kode promo..." style="flex:1;font-size:12px;text-transform:uppercase">
+        <button onclick="applyPromo()" class="btn btn-secondary btn-sm">Apply</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;padding-top:8px;border-top:1px solid var(--border);color:var(--primary-h)"><span>TOTAL</span><span id="total">Rp 0</span></div>
+    </div>
+    <div style="padding:10px 14px;border-top:1px solid var(--border);flex-shrink:0">
+      <div style="font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Metode Bayar</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px">
+        <% ['cash','qris','debit','credit','transfer'].forEach((m,i)=>{ %>
+<button type="button" onclick="selectMethod('<%=m%>')" id="m_<%=m%>"
+  class="btn btn-secondary btn-sm"
+  style="justify-content:center;font-size:11px">
+  <%=m==='qris'?'QRIS':m.charAt(0).toUpperCase()+m.slice(1)%>
+</button>
+<% }) %>
+      </div>
+      <div id="cashGroup" style="margin-bottom:8px">
+        <input id="cashIn" type="number" class="form-control" placeholder="Nominal diterima..." oninput="calcChange()">
+        <div id="changeLine" style="font-size:13px;margin-top:5px;display:none">Kembalian: <span id="changeAmt" class="fw-700" style="color:var(--success)">Rp 0</span></div>
+      </div>
+      <button onclick="processPayment()" class="btn btn-primary" style="width:100%;font-size:15px;padding:12px;justify-content:center"><i class="ti ti-cash"></i> Bayar Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div id="receiptModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px;width:360px;max-height:85vh;overflow-y:auto">
+    <div id="receiptContent"></div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button onclick="window.print()" class="btn btn-secondary" style="flex:1"><i class="ti ti-printer"></i> Print</button>
+      <button onclick="closeReceipt()" class="btn btn-primary" style="flex:1"><i class="ti ti-plus"></i> Transaksi Baru</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let cart=[],discountData=null,method='cash';
+let st;
+setInterval(()=>{const el=document.getElementById('clock');if(el)el.textContent=new Date().toLocaleString('id-ID');},1000);
+document.getElementById('searchInput').addEventListener('input',e=>{clearTimeout(st);st=setTimeout(()=>load(e.target.value),300);});
+document.getElementById('catFilter').addEventListener('change',()=>load(document.getElementById('searchInput').value));
+
+async function load(q=''){
+  const cat=document.getElementById('catFilter').value;
+  const p=new URLSearchParams({q,per_page:40});
+  if(cat)p.append('category_id',cat);
+  try{const r=await fetch('/pos/api/search-product?'+p);const d=await r.json();renderGrid(d.data||[]);}catch(e){console.error(e);}
+}
+
+function renderGrid(products){
+  const g=document.getElementById('grid');
+  if(!products.length){g.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-3)"><i class="ti ti-package-off" style="font-size:2rem;display:block;margin-bottom:8px;opacity:.3"></i>Produk tidak ditemukan</div>';return;}
+  g.innerHTML=products.map(p=>`<div onclick="add(${JSON.stringify(p).replace(/"/g,'&quot;')})" style="background:var(--bg-card);border:1px solid ${p.stock===0?'var(--danger-dim)':'var(--border)'};border-radius:var(--r-lg);padding:11px;cursor:${p.stock===0?'not-allowed':'pointer'};opacity:${p.stock===0?.4:1};transition:border-color .15s" onmouseover="if(${p.stock}>0)this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='${p.stock===0?'var(--danger-dim)':'var(--border)'}'"><div style="font-size:12px;font-weight:600;margin-bottom:4px;line-height:1.3">${p.name}</div><div style="font-size:13px;font-weight:700;color:var(--primary-h)">${rp(p.sell_price)}</div><div style="font-size:11px;color:var(--text-3);margin-top:2px">${p.stock===0?'❌ Habis':'📦 '+p.stock}</div></div>`).join('');
+}
+
+function add(p){
+  if(p.stock===0)return;
+  const ex=cart.find(i=>i.product_id===p.id);
+  if(ex){if(ex.qty>=p.stock){alert('Stok tidak mencukupi!');return;}ex.qty++;}
+  else cart.push({product_id:p.id,name:p.name,unit_price:parseFloat(p.sell_price),qty:1,stock:p.stock});
+  renderCart();
+}
+
+function renderCart(){
+  const c=document.getElementById('cartItems');
+  if(!cart.length){c.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-3);font-size:13px"><i class="ti ti-shopping-cart-off" style="font-size:2rem;display:block;margin-bottom:8px;opacity:.3"></i>Keranjang kosong</div>';calcTotals();return;}
+  c.innerHTML=cart.map((item,i)=>`<div style="display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:var(--r);border:1px solid var(--border);margin-bottom:5px;background:var(--bg-card)"><div style="flex:1;font-size:12px;font-weight:500;line-height:1.3">${item.name}</div><button onclick="chg(${i},-1)" style="width:22px;height:22px;border:1px solid var(--border-2);background:var(--bg-input);border-radius:4px;color:var(--text);cursor:pointer">-</button><span style="width:26px;text-align:center;font-size:13px;font-weight:600">${item.qty}</span><button onclick="chg(${i},1)" style="width:22px;height:22px;border:1px solid var(--border-2);background:var(--bg-input);border-radius:4px;color:var(--text);cursor:pointer">+</button><div style="font-size:12px;font-weight:600;min-width:72px;text-align:right">${rp(item.unit_price*item.qty)}</div><button onclick="del(${i})" style="color:var(--danger);background:none;border:none;cursor:pointer;font-size:13px;padding:0 2px">✕</button></div>`).join('');
+  calcTotals();
+}
+
+function chg(i,d){cart[i].qty=Math.max(1,Math.min(cart[i].qty+d,cart[i].stock));renderCart();}
+function del(i){cart.splice(i,1);renderCart();}
+function clearCart(){cart=[];discountData=null;document.getElementById('promoInput').value='';renderCart();}
+
+function calcTotals(){
+  const sub=cart.reduce((s,i)=>s+i.unit_price*i.qty,0);
+  const disc=discountData?.discount_amount||0;
+  const tot=Math.max(0,sub-disc);
+  document.getElementById('subtotal').textContent=rp(sub);
+  document.getElementById('total').textContent=rp(tot);
+  document.getElementById('discRow').style.display=disc>0?'flex':'none';
+  if(disc>0)document.getElementById('discAmt').textContent='-'+rp(disc);
+  calcChange();
+}
+
+function calcChange(){
+  const tot=cart.reduce((s,i)=>s+i.unit_price*i.qty,0)-(discountData?.discount_amount||0);
+  const rec=parseFloat(document.getElementById('cashIn').value)||0;
+  const cl=document.getElementById('changeLine');
+  if(method==='cash'&&rec>0){cl.style.display='block';document.getElementById('changeAmt').textContent=rp(Math.max(0,rec-tot));document.getElementById('changeAmt').style.color=rec>=tot?'var(--success)':'var(--danger)';}
+  else cl.style.display='none';
+}
+
+function selectMethod(m){
+  method=m;
+  ['cash','qris','debit','credit','transfer'].forEach(x=>{const b=document.getElementById('m_'+x);if(b){b.style.background='';b.style.borderColor='';b.style.color='';}});
+  const b=document.getElementById('m_'+m);
+  if(b){b.style.background='var(--primary-dim)';b.style.borderColor='var(--primary)';b.style.color='var(--primary-h)';}
+  document.getElementById('cashGroup').style.display=m==='cash'?'block':'none';
+}
+
+function lookupMember(){
+  const sel=document.getElementById('custSelect');const opt=sel.selectedOptions[0];const info=document.getElementById('memberInfo');
+  if(opt&&opt.value){const colors={platinum:'#94a3b8',gold:'#f0b429',silver:'var(--accent)',bronze:'var(--text-2)'};info.style.display='block';info.innerHTML=`<span style="color:${colors[opt.dataset.tier]||'#fff'};font-weight:700;text-transform:uppercase">${opt.dataset.tier}</span> &nbsp;⭐ <b>${opt.dataset.points}</b> poin`;}
+  else info.style.display='none';
+}
+
+async function applyPromo(){
+  const code=document.getElementById('promoInput').value.trim().toUpperCase();
+  if(!code)return;
+  const total=cart.reduce((s,i)=>s+i.unit_price*i.qty,0);
+  try{const r=await fetch('/pos/api/validate-promo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,total})});const d=await r.json();
+  if(d.status==='success'){discountData=d.data;alert('✅ Diskon: '+rp(d.data.discount_amount));calcTotals();}else{alert('❌ '+d.message);discountData=null;}}catch(e){alert('Error promo');}
+}
+
+async function processPayment(){
+  if(!cart.length){alert('Keranjang kosong!');return;}
+  const sub=cart.reduce((s,i)=>s+i.unit_price*i.qty,0);
+  const disc=discountData?.discount_amount||0;
+  const tot=Math.max(0,sub-disc);
+  const rec=method==='cash'?parseFloat(document.getElementById('cashIn').value)||0:tot;
+  if(method==='cash'&&rec<tot){alert('Uang kurang!');return;}
+  const payload={customer_id:document.getElementById('custSelect').value||null,user_id:1,items:cart.map(i=>({product_id:i.product_id,qty:i.qty,unit_price:i.unit_price,discount:0})),payments:[{method,amount:tot}],promo_code:discountData?document.getElementById('promoInput').value:null};
+  try{const r=await fetch('/pos/transaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();
+  if(d.status==='success'){showReceipt(d.data,{rec,change:Math.max(0,rec-tot)});clearCart();}else alert('❌ '+(d.message||'Gagal'));}catch(e){alert('Error: '+e.message);}
+}
+
+function showReceipt(trx,pay){
+  document.getElementById('receiptModal').style.display='flex';
+  document.getElementById('receiptContent').innerHTML=`<div style="text-align:center;margin-bottom:16px"><div style="font-size:20px;font-weight:800">⛰️ SUMMIT</div><div style="font-size:11px;color:var(--text-2)">Toko Alat Mendaki Gunung</div><div style="margin-top:8px;font-size:11px;color:var(--text-3)">${new Date().toLocaleString('id-ID')}</div><div style="font-size:12px;font-weight:700;margin-top:4px">${trx.invoice_number}</div></div><div style="border-top:1px dashed var(--border);padding-top:12px;margin-bottom:12px">${(trx.items||[]).map(i=>`<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${i.product_name} ×${i.qty}</span><span>${rp(i.subtotal)}</span></div>`).join('')}</div><div style="border-top:1px dashed var(--border);padding-top:10px;font-size:13px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span class="fw-700">Total</span><span class="fw-700">${rp(trx.total)}</span></div><div style="display:flex;justify-content:space-between;color:var(--text-2)"><span>Bayar (${method.toUpperCase()})</span><span>${rp(pay.rec)}</span></div>${method==='cash'?`<div style="display:flex;justify-content:space-between;color:var(--success);margin-top:4px"><span>Kembalian</span><span class="fw-700">${rp(pay.change)}</span></div>`:''} ${trx.points_earned?`<div style="margin-top:10px;text-align:center;color:var(--warning);font-size:12px">⭐ +${trx.points_earned} poin!</div>`:''}</div>`;
+}
+
+function closeReceipt(){document.getElementById('receiptModal').style.display='none';document.getElementById('searchInput').focus();load();}
+function rp(n){return'Rp '+Number(n||0).toLocaleString('id-ID');}
+
+load();selectMethod('cash');
+</script>
+</body>
+</html>

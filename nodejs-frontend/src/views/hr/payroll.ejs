@@ -1,0 +1,74 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">Penggajian (Payroll)</h1></div>
+  <a href="/hr" class="btn btn-secondary"><i class="ti ti-arrow-left"></i> HR</a>
+</div>
+
+<!-- Generate Payroll -->
+<div class="card mb-4">
+  <div class="card-header"><span class="card-title"><i class="ti ti-calculator"></i> Generate Payroll</span></div>
+  <div class="card-body">
+    <form method="POST" action="/hr/payroll/generate">
+      <div class="form-row" style="align-items:flex-end">
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Bulan</label>
+          <select name="month" class="form-control">
+            <% ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'].forEach((m,i) => { %>
+            <option value="<%= i+1 %>" <%= new Date().getMonth()===i?'selected':'' %>><%= m %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Tahun</label>
+          <input type="number" name="year" class="form-control" value="<%= new Date().getFullYear() %>" style="width:100px">
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" onclick="return confirm('Generate payroll untuk semua karyawan?')">
+            <i class="ti ti-calculator"></i> Generate Semua
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Filter -->
+<form class="filter-bar" method="GET">
+  <select name="month" class="form-control" style="width:130px">
+    <option value="">Semua Bulan</option>
+    <% ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'].forEach((m,i) => { %>
+    <option value="<%= i+1 %>" <%= query?.month==i+1?'selected':'' %>><%= m %></option>
+    <% }) %>
+  </select>
+  <input type="number" name="year" class="form-control" value="<%= query?.year||new Date().getFullYear() %>" style="width:90px">
+  <select name="status" class="form-control" style="width:130px">
+    <option value="">Semua Status</option>
+    <% ['draft','approved','paid'].forEach(s => { %><option value="<%= s %>" <%= query?.status===s?'selected':'' %>><%= s.charAt(0).toUpperCase()+s.slice(1) %></option><% }) %>
+  </select>
+  <button class="btn btn-secondary">Filter</button>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>No. Payroll</th><th>Karyawan</th><th>Role</th><th>Periode</th><th>Hadir</th><th>Gaji Pokok</th><th>Gaji Bersih</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% (payrolls||[]).forEach(p => { %>
+        <tr>
+          <td class="mono text-xs fw-600"><%= p.payroll_number %></td>
+          <td class="fw-600"><%= p.user?.name||'-' %></td>
+          <td><span class="badge badge-blue"><%= p.user?.role||'-' %></span></td>
+          <td class="text-xs text-muted"><%= p.month %>/<%= p.year %></td>
+          <td class="text-sm"><%= p.present_days %>/<%= p.working_days %> hari</td>
+          <td class="text-sm"><%= formatRp(p.basic_salary) %></td>
+          <td class="fw-700 color-green"><%= formatRp(p.net_salary) %></td>
+          <td><span class="badge <%= p.status==='paid'?'badge-green':p.status==='approved'?'badge-blue':'badge-gray' %>"><%= p.status %></span></td>
+          <td><a href="/hr/payroll/<%= p.id %>" class="btn btn-xs btn-secondary"><i class="ti ti-eye"></i></a></td>
+        </tr>
+        <% }) %>
+        <% if (!payrolls?.length) { %><tr><td colspan="9" style="text-align:center;padding:24px" class="text-muted">Belum ada data payroll. Klik "Generate" untuk membuat.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

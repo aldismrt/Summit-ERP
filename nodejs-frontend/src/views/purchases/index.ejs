@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">Purchase Order</h1><p class="page-subtitle"><%= meta?.total || pos?.length || 0 %> total PO</p></div>
+  <a href="/purchases/new" class="btn btn-primary"><i class="ti ti-plus"></i> Buat PO Baru</a>
+</div>
+<form class="filter-bar" method="GET">
+  <div class="filter-search"><i class="ti ti-search"></i><input type="text" name="search" class="form-control" placeholder="Cari no. PO..." value="<%= query?.search||'' %>"></div>
+  <select name="status" class="form-control" style="width:140px">
+    <option value="">Semua Status</option>
+    <% ['draft','sent','partial','received','cancelled'].forEach(s => { %><option value="<%= s %>" <%= query?.status===s?'selected':'' %>><%= s.charAt(0).toUpperCase()+s.slice(1) %></option><% }) %>
+  </select>
+  <button class="btn btn-secondary">Filter</button>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>No. PO</th><th>Supplier</th><th>Total</th><th>Tgl Order</th><th>Tgl Exp.</th><th>Bayar</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% (pos||[]).forEach(po => { %>
+        <tr>
+          <td class="mono text-xs fw-600"><a href="/purchases/<%= po.id %>"><%= po.po_number %></a></td>
+          <td><%= po.supplier?.name||'-' %></td>
+          <td class="fw-600 color-green"><%= formatRp(po.total) %></td>
+          <td class="text-xs"><%= po.order_date %></td>
+          <td class="text-xs text-muted"><%= po.expected_date||'-' %></td>
+          <td><span class="badge <%= po.payment_status==='paid'?'badge-green':po.payment_status==='partial'?'badge-amber':'badge-red' %>"><%= po.payment_status %></span></td>
+          <td><span class="badge <%= po.status==='received'?'badge-green':po.status==='sent'?'badge-blue':po.status==='draft'?'badge-gray':'badge-amber' %>"><%= po.status %></span></td>
+          <td><a href="/purchases/<%= po.id %>" class="btn btn-xs btn-secondary"><i class="ti ti-eye"></i></a></td>
+        </tr>
+        <% }) %>
+        <% if (!pos?.length) { %><tr><td colspan="8" style="text-align:center;padding:30px"><div class="text-muted">Belum ada Purchase Order</div></td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

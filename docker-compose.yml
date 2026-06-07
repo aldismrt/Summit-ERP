@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+
+  # ─── MySQL ──────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: summit_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: summit_erp
+      MYSQL_USER: summit
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3306:3306"
+    volumes:
+      - summit_mysql_data:/var/lib/mysql
+    networks:
+      - summit_net
+
+  # ─── phpMyAdmin ─────────────────────────────────────────
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: summit_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: summit
+      PMA_PASSWORD: secret
+    depends_on:
+      - mysql
+    networks:
+      - summit_net
+
+  # ─── Laravel API ────────────────────────────────────────
+  laravel:
+    image: php:8.2-cli
+    container_name: summit_laravel
+    restart: unless-stopped
+    working_dir: /var/www/api
+    volumes:
+      - ./laravel-api:/var/www/api
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: "Summit ERP API"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: summit_erp
+      DB_USERNAME: summit
+      DB_PASSWORD: secret
+    command: >
+      bash -c "
+        apt-get update -qq &&
+        apt-get install -y -qq zip unzip git libonig-dev libpq-dev &&
+        docker-php-ext-install pdo_mysql mbstring &&
+        curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer &&
+        composer install --no-interaction --quiet &&
+        php artisan key:generate --ansi &&
+        php artisan migrate --force &&
+        php artisan db:seed --force &&
+        php artisan serve --host=0.0.0.0 --port=8000
+      "
+    depends_on:
+      - mysql
+    networks:
+      - summit_net
+
+  # ─── Node.js Frontend ───────────────────────────────────
+  nodejs:
+    image: node:20-alpine
+    container_name: summit_nodejs
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - ./nodejs-frontend:/app
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      API_BASE_URL: http://laravel:8000/api/v1
+      SESSION_SECRET: summit-erp-docker-secret
+      NODE_ENV: development
+      APP_NAME: "Summit ERP"
+    command: sh -c "npm install && npm run dev"
+    depends_on:
+      - laravel
+    networks:
+      - summit_net
+
+networks:
+  summit_net:
+    driver: bridge
+
+volumes:
+  summit_mysql_data:

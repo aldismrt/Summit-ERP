@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">Data Absensi</h1></div>
+  <div class="flex gap-8">
+    <a href="/hr/kiosk" class="btn btn-primary"><i class="ti ti-fingerprint"></i> Kiosk Absen</a>
+    <a href="/hr" class="btn btn-secondary"><i class="ti ti-arrow-left"></i> HR</a>
+  </div>
+</div>
+<form class="filter-bar" method="GET">
+  <input type="date" name="date" class="form-control" style="width:170px" value="<%= query?.date || new Date().toISOString().split('T')[0] %>">
+  <select name="user_id" class="form-control" style="width:180px">
+    <option value="">Semua Karyawan</option>
+    <% (employees||[]).forEach(e => { %><option value="<%= e.id %>" <%= query?.user_id==e.id?'selected':'' %>><%= e.name %></option><% }) %>
+  </select>
+  <select name="status" class="form-control" style="width:140px">
+    <option value="">Semua Status</option>
+    <% ['present','late','absent','leave','half_day'].forEach(s => { %><option value="<%= s %>" <%= query?.status===s?'selected':'' %>><%= s %></option><% }) %>
+  </select>
+  <button class="btn btn-secondary">Filter</button>
+</form>
+
+<!-- Manual Absen -->
+<div class="card mb-4">
+  <div class="card-header"><span class="card-title"><i class="ti ti-plus"></i> Input Absen Manual</span></div>
+  <div class="card-body">
+    <div class="form-row" style="align-items:flex-end">
+      <form method="POST" action="/hr/check-in" style="display:contents">
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Karyawan</label>
+          <select name="user_id" class="form-control" required>
+            <option value="">-- Pilih --</option>
+            <% (employees||[]).forEach(e => { %><option value="<%= e.id %>"><%= e.name %></option><% }) %>
+          </select>
+        </div>
+        <div><button class="btn btn-primary"><i class="ti ti-login"></i> Absen Masuk</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Karyawan</th><th>Tanggal</th><th>Jam Masuk</th><th>Jam Keluar</th><th>Jam Kerja</th><th>Terlambat</th><th>Lembur</th><th>Status</th></tr></thead>
+      <tbody>
+        <% (attendances||[]).forEach(a => { %>
+        <tr>
+          <td class="fw-600"><%= a.user?.name||'-' %></td>
+          <td class="text-sm"><%= a.date %></td>
+          <td class="mono text-sm"><%= a.check_in||'-' %></td>
+          <td class="mono text-sm text-muted"><%= a.check_out||'-' %></td>
+          <td class="text-sm"><%= a.work_hours>0?a.work_hours+'j':'-' %></td>
+          <td class="<%= a.late_minutes>0?'color-amber':'' %> text-sm"><%= a.late_minutes>0?a.late_minutes+'m':'-' %></td>
+          <td class="<%= a.overtime_minutes>0?'color-green':'' %> text-sm"><%= a.overtime_minutes>0?Math.round(a.overtime_minutes/60*10)/10+'j':'-' %></td>
+          <td><span class="badge <%= a.status==='present'?'badge-green':a.status==='late'?'badge-amber':a.status==='leave'?'badge-blue':'badge-red' %>"><%= a.status %></span></td>
+        </tr>
+        <% }) %>
+        <% if (!attendances?.length) { %><tr><td colspan="8" style="text-align:center;padding:24px" class="text-muted">Belum ada data absensi</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

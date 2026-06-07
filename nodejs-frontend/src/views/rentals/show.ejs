@@ -1,0 +1,84 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/rentals">← Rental</a></div>
+<div class="page-header">
+  <div><h1 class="page-title"><%= rental.rental_number %></h1><p class="page-subtitle"><span class="badge <%= rental.status==='active'?'badge-green':rental.status==='overdue'?'badge-red':rental.status==='returned'?'badge-gray':'badge-amber' %>"><%= rental.status %></span></p></div>
+  <% if (rental.status === 'active' || rental.status === 'overdue') { %>
+  <button onclick="document.getElementById('returnModal').style.display='flex'" class="btn btn-primary"><i class="ti ti-package-import"></i> Proses Pengembalian</button>
+  <% } %>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Detail Rental</span></div>
+    <div class="card-body">
+      <table style="width:100%;font-size:13px">
+        <tr><td class="text-muted" style="padding:5px 0;width:40%">Pelanggan</td><td class="fw-600"><a href="/customers/<%= rental.customer?.id %>"><%= rental.customer?.name||'-' %></a></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">No. KTP</td><td><%= rental.id_card_number||'-' %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Mulai</td><td><%= rental.start_date %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Kembali (Planned)</td><td class="fw-600 <%= rental.status==='overdue'?'color-red':'' %>"><%= rental.expected_return_date %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Kembali (Aktual)</td><td><%= rental.actual_return_date||'-' %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Total Sewa</td><td class="fw-700 color-green text-lg"><%= formatRp(rental.total_price) %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Deposit</td><td><%= formatRp(rental.deposit) %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Denda Keterlambatan</td><td class="<%= rental.late_fee>0?'color-red fw-700':'' %>"><%= formatRp(rental.late_fee) %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Kasir</td><td><%= rental.user?.name||'-' %></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="ti ti-list"></i> Item Rental</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Alat</th><th>Qty</th><th>Harga/Hari</th><th>Hari</th><th>Kondisi Keluar</th><th>Kondisi Masuk</th></tr></thead>
+        <tbody>
+          <% (rental.items||[]).forEach(item => { %>
+          <tr>
+            <td class="fw-600"><%= item.product_name %></td>
+            <td><%= item.qty %></td>
+            <td><%= formatRp(item.price_per_day) %></td>
+            <td><%= item.days %></td>
+            <td><span class="badge <%= item.condition_out==='good'?'badge-green':'badge-amber' %>"><%= item.condition_out %></span></td>
+            <td><% if (item.condition_in) { %><span class="badge <%= item.condition_in==='good'?'badge-green':item.condition_in==='minor_damage'?'badge-amber':'badge-red' %>"><%= item.condition_in %></span><% } else { %><span class="text-muted">-</span><% } %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<!-- Return Modal -->
+<% if (rental.status === 'active' || rental.status === 'overdue') { %>
+<div id="returnModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px;width:500px">
+    <h3 class="fw-700 mb-4"><i class="ti ti-package-import"></i> Proses Pengembalian</h3>
+    <form method="POST" action="/rentals/<%= rental.id %>/return" id="returnForm">
+      <table style="width:100%;margin-bottom:16px">
+        <thead><tr><th style="padding:6px;font-size:12px">Alat</th><th style="padding:6px;font-size:12px">Kondisi Kembali</th></tr></thead>
+        <tbody>
+          <% (rental.items||[]).forEach(item => { %>
+          <tr>
+            <td style="padding:6px;font-size:13px"><%= item.product_name %> (x<%= item.qty %>)</td>
+            <td style="padding:6px"><select name="cond_<%= item.id %>" class="form-control" data-item-id="<%= item.id %>">
+              <option value="good">✅ Baik</option>
+              <option value="minor_damage">⚠️ Rusak Ringan</option>
+              <option value="major_damage">❌ Rusak Berat</option>
+            </select></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <input type="hidden" name="items" id="returnItemsInput">
+      <div class="flex gap-8">
+        <button type="button" onclick="document.getElementById('returnModal').style.display='none'" class="btn btn-ghost">Batal</button>
+        <button type="submit" onclick="buildReturnItems()" class="btn btn-primary"><i class="ti ti-check"></i> Konfirmasi Pengembalian</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function buildReturnItems() {
+  const sels = document.querySelectorAll('[data-item-id]');
+  const items = Array.from(sels).map(s => ({ rental_item_id: s.dataset.itemId, condition_in: s.value }));
+  document.getElementById('returnItemsInput').value = JSON.stringify(items);
+}
+</script>
+<% } %>
+<%- include('../partials/footer') %>

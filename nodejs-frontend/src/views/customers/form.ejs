@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/customers">← Pelanggan</a></div>
+<div style="max-width:700px">
+  <div class="page-header"><h1 class="page-title"><%= title %></h1></div>
+  <form method="POST" action="<%= customer?.id ? `/customers/${customer.id}?_method=PUT` : '/customers' %>">
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-user"></i> Data Pribadi</div>
+      <div class="form-group">
+        <label class="form-label">Nama Lengkap <span class="required">*</span></label>
+        <input type="text" name="name" class="form-control" value="<%= customer?.name || '' %>" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">No. Telepon</label>
+          <input type="text" name="phone" class="form-control" value="<%= customer?.phone || '' %>" placeholder="08xxxxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" value="<%= customer?.email || '' %>">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tanggal Lahir</label>
+          <input type="date" name="birthdate" class="form-control" value="<%= customer?.birthdate || '' %>">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jenis Kelamin</label>
+          <select name="gender" class="form-control">
+            <option value="">-- Pilih --</option>
+            <option value="male" <%= customer?.gender==='male'?'selected':'' %>>Laki-laki</option>
+            <option value="female" <%= customer?.gender==='female'?'selected':'' %>>Perempuan</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Alamat</label>
+        <textarea name="address" class="form-control" rows="2"><%= customer?.address || '' %></textarea>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-mountain"></i> Profil Pendaki</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Level Pengalaman</label>
+          <select name="experience_level" class="form-control">
+            <option value="beginner"     <%= customer?.experience_level==='beginner'?'selected':'' %>>Pemula</option>
+            <option value="intermediate" <%= customer?.experience_level==='intermediate'?'selected':'' %>>Menengah</option>
+            <option value="expert"       <%= customer?.experience_level==='expert'?'selected':'' %>>Expert</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ukuran Sepatu</label>
+          <input type="text" name="shoe_size" class="form-control" value="<%= customer?.shoe_size || '' %>" placeholder="40, 41, 42...">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ukuran Carrier</label>
+          <select name="carrier_size" class="form-control">
+            <option value="">-- Pilih --</option>
+            <% ['30L','40L','50L','60L','70L','80L'].forEach(s => { %><option value="<%= s %>" <%= customer?.carrier_size===s?'selected':'' %>><%= s %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gunung yang Pernah Didaki</label>
+          <input type="text" name="mountains_climbed" class="form-control" value="<%= Array.isArray(customer?.mountains_climbed) ? customer.mountains_climbed.join(', ') : '' %>" placeholder="Semeru, Rinjani, Merbabu...">
+          <span class="form-hint">Pisahkan dengan koma</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-8">
+      <a href="/customers" class="btn btn-ghost">Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy"></i> <%= customer?.id ? 'Simpan' : 'Daftarkan Member' %></button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

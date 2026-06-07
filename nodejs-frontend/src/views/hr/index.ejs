@@ -1,0 +1,108 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">HR & Absensi</h1><p class="page-subtitle">Manajemen karyawan, absensi & penggajian</p></div>
+  <div class="flex gap-8">
+    <a href="/hr/kiosk" class="btn btn-primary"><i class="ti ti-fingerprint"></i> Kiosk Absen</a>
+    <a href="/hr/payroll" class="btn btn-secondary"><i class="ti ti-cash"></i> Penggajian</a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card c-green">
+    <div class="stat-label">Hadir Hari Ini</div>
+    <div class="stat-value"><%= todayAttendance.filter(a=>['present','late'].includes(a.status)).length %></div>
+    <div class="stat-sub">dari <%= employees.length %> karyawan</div>
+    <i class="ti ti-user-check stat-icon"></i>
+  </div>
+  <div class="stat-card c-red">
+    <div class="stat-label">Tidak Hadir</div>
+    <div class="stat-value"><%= employees.length - todayAttendance.filter(a=>['present','late'].includes(a.status)).length %></div>
+    <div class="stat-sub">belum absen hari ini</div>
+    <i class="ti ti-user-off stat-icon"></i>
+  </div>
+  <div class="stat-card c-amber">
+    <div class="stat-label">Terlambat</div>
+    <div class="stat-value"><%= todayAttendance.filter(a=>a.status==='late').length %></div>
+    <div class="stat-sub">karyawan hari ini</div>
+    <i class="ti ti-clock stat-icon"></i>
+  </div>
+  <div class="stat-card c-purple">
+    <div class="stat-label">Izin Pending</div>
+    <div class="stat-value"><%= pendingLeaves.length %></div>
+    <div class="stat-sub">menunggu persetujuan</div>
+    <i class="ti ti-calendar-event stat-icon"></i>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Absensi Hari Ini -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="ti ti-calendar-check"></i> Absensi Hari Ini</span>
+      <a href="/hr/attendance" class="btn btn-xs btn-secondary">Lihat Semua</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Karyawan</th><th>Masuk</th><th>Keluar</th><th>Status</th></tr></thead>
+        <tbody>
+          <% (todayAttendance||[]).slice(0,8).forEach(a => { %>
+          <tr>
+            <td class="fw-600"><%= a.user?.name||'-' %></td>
+            <td class="mono text-sm"><%= a.check_in||'-' %></td>
+            <td class="mono text-sm text-muted"><%= a.check_out||'-' %></td>
+            <td><span class="badge <%= a.status==='present'?'badge-green':a.status==='late'?'badge-amber':a.status==='leave'?'badge-blue':'badge-red' %>"><%= a.status %></span></td>
+          </tr>
+          <% }) %>
+          <% if (!todayAttendance?.length) { %><tr><td colspan="4" style="text-align:center;padding:20px" class="text-muted">Belum ada absensi hari ini</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Izin Pending -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="ti ti-calendar-event"></i> Izin/Cuti Menunggu</span>
+      <a href="/hr/leaves" class="btn btn-xs btn-secondary">Kelola</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Karyawan</th><th>Tipe</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+        <tbody>
+          <% (pendingLeaves||[]).slice(0,6).forEach(l => { %>
+          <tr>
+            <td class="fw-600"><%= l.user?.name||'-' %></td>
+            <td><span class="badge badge-blue"><%= l.type %></span></td>
+            <td class="text-xs"><%= l.start_date %> s/d <%= l.end_date %></td>
+            <td>
+              <form method="POST" action="/hr/leaves/<%= l.id %>/approve" style="display:inline">
+                <input type="hidden" name="status" value="approved">
+                <button class="btn btn-xs btn-primary"><i class="ti ti-check"></i></button>
+              </form>
+              <form method="POST" action="/hr/leaves/<%= l.id %>/approve" style="display:inline">
+                <input type="hidden" name="status" value="rejected">
+                <button class="btn btn-xs btn-danger"><i class="ti ti-x"></i></button>
+              </form>
+            </td>
+          </tr>
+          <% }) %>
+          <% if (!pendingLeaves?.length) { %><tr><td colspan="4" style="text-align:center;padding:20px" class="color-green">✅ Tidak ada izin pending</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card mt-4">
+  <div class="card-header"><span class="card-title"><i class="ti ti-bolt"></i> Aksi HR</span></div>
+  <div class="card-body flex gap-8" style="flex-wrap:wrap">
+    <a href="/hr/kiosk"        class="btn btn-primary"><i class="ti ti-fingerprint"></i> Kiosk Absensi</a>
+    <a href="/hr/attendance"   class="btn btn-secondary"><i class="ti ti-calendar-check"></i> Rekap Absensi</a>
+    <a href="/hr/leaves"       class="btn btn-secondary"><i class="ti ti-calendar-event"></i> Izin & Cuti</a>
+    <a href="/hr/payroll"      class="btn btn-secondary"><i class="ti ti-cash"></i> Penggajian</a>
+    <a href="/hr/salary-setup" class="btn btn-secondary"><i class="ti ti-settings"></i> Setup Gaji</a>
+  </div>
+</div>
+<%- include('../partials/footer') %>

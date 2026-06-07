@@ -1,0 +1,81 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/purchases">← Purchase Order</a></div>
+<div style="max-width:900px">
+  <div class="page-header"><h1 class="page-title">Buat Purchase Order Baru</h1></div>
+  <form id="poForm" method="POST" action="/purchases">
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-truck"></i> Info PO</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Supplier <span class="required">*</span></label>
+          <select name="supplier_id" class="form-control" required>
+            <option value="">-- Pilih Supplier --</option>
+            <% suppliers.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Tanggal Order <span class="required">*</span></label><input type="date" name="order_date" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tanggal Ekspektasi Tiba</label><input type="date" name="expected_date" class="form-control"></div>
+        <div class="form-group"><label class="form-label">Catatan</label><input type="text" name="notes" class="form-control" placeholder="Opsional..."></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-package"></i> Item Produk</div>
+      <div style="margin-bottom:12px;display:flex;gap:8px">
+        <select id="productSelect" class="form-control" style="flex:1">
+          <option value="">-- Pilih produk untuk ditambahkan --</option>
+          <% products.forEach(p => { %><option value="<%= p.id %>" data-name="<%= p.name %>" data-price="<%= p.cost_price %>" data-code="<%= p.code %>"><%= p.code %> — <%= p.name %> (HPP: <%= formatRp(p.cost_price) %>)</option><% }) %>
+        </select>
+        <button type="button" onclick="addItem()" class="btn btn-secondary"><i class="ti ti-plus"></i> Tambah</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Produk</th><th style="width:120px">Qty</th><th style="width:160px">Harga Satuan</th><th class="td-right">Subtotal</th><th style="width:40px"></th></tr></thead>
+          <tbody id="itemsBody"><tr id="emptyRow"><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:20px">Belum ada item</td></tr></tbody>
+          <tfoot><tr><td colspan="3" class="td-right fw-600">TOTAL</td><td class="td-right fw-700 color-green" id="grandTotal">Rp 0</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <input type="hidden" name="items" id="itemsInput">
+    </div>
+    <div class="flex gap-8">
+      <a href="/purchases" class="btn btn-ghost">Batal</a>
+      <button type="submit" onclick="submitForm()" class="btn btn-primary"><i class="ti ti-send"></i> Buat PO</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>
+<script>
+let items = [];
+function addItem() {
+  const sel = document.getElementById('productSelect');
+  const opt = sel.selectedOptions[0];
+  if (!opt || !opt.value) return;
+  const existing = items.find(i => i.product_id == opt.value);
+  if (existing) { existing.qty_ordered++; } else {
+    items.push({ product_id: opt.value, product_name: opt.dataset.name, qty_ordered: 1, unit_price: parseFloat(opt.dataset.price) });
+  }
+  renderItems(); sel.value = '';
+}
+function renderItems() {
+  const body = document.getElementById('itemsBody');
+  const empty = document.getElementById('emptyRow');
+  if (!items.length) { body.innerHTML = ''; body.appendChild(empty); calcTotal(); return; }
+  body.innerHTML = items.map((item, i) => `<tr>
+    <td class="fw-600">${item.product_name}</td>
+    <td><input type="number" class="form-control" value="${item.qty_ordered}" min="1" oninput="items[${i}].qty_ordered=parseInt(this.value)||1;calcTotal()" style="width:90px"></td>
+    <td><input type="number" class="form-control" value="${item.unit_price}" min="0" oninput="items[${i}].unit_price=parseFloat(this.value)||0;calcTotal()" style="width:130px"></td>
+    <td class="td-right fw-600">${formatRp(item.unit_price * item.qty_ordered)}</td>
+    <td><button type="button" onclick="items.splice(${i},1);renderItems()" class="btn btn-xs btn-danger"><i class="ti ti-x"></i></button></td>
+  </tr>`).join('');
+  calcTotal();
+}
+function calcTotal() {
+  const total = items.reduce((s, i) => s + i.unit_price * i.qty_ordered, 0);
+  document.getElementById('grandTotal').textContent = 'Rp ' + total.toLocaleString('id-ID');
+}
+function submitForm() {
+  if (!items.length) { alert('Tambahkan minimal 1 produk!'); return false; }
+  document.getElementById('itemsInput').value = JSON.stringify(items);
+}
+function formatRp(n) { return 'Rp ' + Number(n||0).toLocaleString('id-ID'); }
+</script>

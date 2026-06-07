@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<div class="page-header"><h1 class="page-title">Laporan</h1></div>
+<div class="grid-2">
+  <a href="/reports/sales" class="card" style="text-decoration:none;display:block;transition:border-color .15s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor=''">
+    <div class="card-body" style="text-align:center;padding:32px">
+      <div style="font-size:2.5rem;margin-bottom:12px">📊</div>
+      <div class="fw-700 text-lg">Laporan Penjualan</div>
+      <div class="text-muted text-sm mt-4">Grafik & ringkasan penjualan harian, mingguan, bulanan</div>
+    </div>
+  </a>
+  <a href="/reports/profit" class="card" style="text-decoration:none;display:block;transition:border-color .15s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor=''">
+    <div class="card-body" style="text-align:center;padding:32px">
+      <div style="font-size:2.5rem;margin-bottom:12px">💰</div>
+      <div class="fw-700 text-lg">Laporan Laba Rugi</div>
+      <div class="text-muted text-sm mt-4">Revenue, HPP, dan gross profit per periode</div>
+    </div>
+  </a>
+  <a href="/reports/stock" class="card" style="text-decoration:none;display:block;transition:border-color .15s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor=''">
+    <div class="card-body" style="text-align:center;padding:32px">
+      <div style="font-size:2.5rem;margin-bottom:12px">📦</div>
+      <div class="fw-700 text-lg">Laporan Stok</div>
+      <div class="text-muted text-sm mt-4">Nilai stok, produk menipis, stok habis</div>
+    </div>
+  </a>
+  <a href="/reports/customers" class="card" style="text-decoration:none;display:block;transition:border-color .15s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor=''">
+    <div class="card-body" style="text-align:center;padding:32px">
+      <div style="font-size:2.5rem;margin-bottom:12px">👥</div>
+      <div class="fw-700 text-lg">Laporan Pelanggan</div>
+      <div class="text-muted text-sm mt-4">Distribusi tier, top customer, analitik member</div>
+    </div>
+  </a>
+</div>
+<%- include('../partials/footer') %>

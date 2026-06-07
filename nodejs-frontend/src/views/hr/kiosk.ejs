@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kiosk Absensi — Summit ERP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { background: var(--bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+    .kiosk-wrap { width: 100%; max-width: 480px; }
+    .kiosk-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+    .kiosk-header { padding: 24px; text-align: center; border-bottom: 1px solid var(--border); background: var(--bg-2); }
+    .kiosk-clock { font-size: 44px; font-weight: 800; color: var(--primary-h); font-variant-numeric: tabular-nums; line-height: 1; }
+    .kiosk-date  { color: var(--text-2); font-size: 13px; margin-top: 6px; }
+
+    /* Steps */
+    .step { display: none; padding: 24px; }
+    .step.active { display: block; }
+
+    /* PIN pad */
+    .pin-display { display: flex; gap: 14px; justify-content: center; margin: 20px 0; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-2); transition: all .15s; }
+    .pin-dot.filled { background: var(--primary-h); border-color: var(--primary-h); box-shadow: 0 0 8px rgba(26,143,90,.5); }
+    .numpad { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .num-btn { background: var(--bg-input); border: 1px solid var(--border-2); border-radius: 12px; color: var(--text); font-size: 22px; font-weight: 700; height: 68px; cursor: pointer; transition: all .15s; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+    .num-btn:hover  { background: var(--bg-hover); border-color: var(--primary); color: var(--primary-h); }
+    .num-btn:active { transform: scale(.94); }
+    .num-btn.del { font-size: 18px; color: var(--danger); }
+    .num-btn.zero { grid-column: 2; }
+
+    /* Camera */
+    .camera-wrap { position: relative; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 4/3; margin-bottom: 16px; }
+    #videoEl { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    #canvasEl { display: none; }
+    .capture-btn { width: 64px; height: 64px; border-radius: 50%; background: #fff; border: 4px solid var(--primary-h); position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); cursor: pointer; transition: all .15s; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+    .capture-btn:hover { transform: translateX(-50%) scale(1.08); }
+    .capture-btn::after { content:''; width: 48px; height: 48px; background: var(--primary-h); border-radius: 50%; position: absolute; top: 4px; left: 4px; }
+    .photo-preview { border-radius: 12px; width: 100%; aspect-ratio: 4/3; object-fit: cover; display: none; margin-bottom: 16px; border: 2px solid var(--primary); }
+    .retake-btn { display: none; }
+
+    /* User confirm */
+    .user-confirm { text-align: center; padding: 10px 0; }
+    .user-avatar-big { width: 72px; height: 72px; border-radius: 50%; background: var(--primary-dim); color: var(--primary-h); font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; border: 3px solid var(--primary); }
+    .user-name { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    .user-role { color: var(--text-2); font-size: 13px; margin-bottom: 16px; }
+    .action-type { display: inline-block; padding: 6px 20px; border-radius: 20px; font-size: 13px; font-weight: 700; margin-bottom: 20px; }
+    .action-in  { background: var(--success-dim); color: var(--success); border: 1px solid var(--success); }
+    .action-out { background: var(--warn-dim); color: var(--warning); border: 1px solid var(--warning); }
+
+    /* Result */
+    .result-wrap { text-align: center; padding: 10px 0; }
+    .result-icon { font-size: 56px; margin-bottom: 12px; }
+    .result-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .result-msg   { color: var(--text-2); font-size: 14px; margin-bottom: 20px; }
+    .result-photo { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); margin: 0 auto 16px; display: block; }
+  </style>
+</head>
+<body>
+<div class="kiosk-wrap">
+  <div style="text-align:center;margin-bottom:16px">
+    <a href="/hr" style="color:var(--text-2);font-size:13px;text-decoration:none"><i class="ti ti-arrow-left"></i> Kembali ke HR</a>
+  </div>
+
+  <div class="kiosk-card">
+    <!-- Header -->
+    <div class="kiosk-header">
+      <div style="font-size:28px;margin-bottom:8px">⛰️</div>
+      <div style="font-size:16px;font-weight:800;margin-bottom:4px">Summit ERP</div>
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:12px">Sistem Absensi Karyawan</div>
+      <div class="kiosk-clock" id="clock">00:00:00</div>
+      <div class="kiosk-date" id="dateDisplay"></div>
+    </div>
+
+    <!-- STEP 1: PIN INPUT -->
+    <div class="step active" id="step1">
+      <p style="text-align:center;color:var(--text-2);font-size:13px;margin-bottom:4px">Masukkan 4 digit terakhir nomor HP</p>
+      <div class="pin-display">
+        <div class="pin-dot" id="d0"></div>
+        <div class="pin-dot" id="d1"></div>
+        <div class="pin-dot" id="d2"></div>
+        <div class="pin-dot" id="d3"></div>
+      </div>
+      <div class="numpad">
+        <% for(let n=1;n<=9;n++) { %>
+        <button class="num-btn" onclick="pressNum('<%= n %>')"><%= n %></button>
+        <% } %>
+        <button class="num-btn del" onclick="pressDelete()"><i class="ti ti-backspace"></i></button>
+        <button class="num-btn zero" onclick="pressNum('0')">0</button>
+      </div>
+      <div id="pinError" style="text-align:center;color:var(--danger);font-size:13px;margin-top:12px;display:none"></div>
+    </div>
+
+    <!-- STEP 2: KONFIRMASI USER -->
+    <div class="step" id="step2">
+      <div class="user-confirm">
+        <div class="user-avatar-big" id="userInitial">A</div>
+        <div class="user-name" id="userName">-</div>
+        <div class="user-role" id="userRole">-</div>
+        <div id="actionType" class="action-type action-in">📥 ABSEN MASUK</div>
+        <p style="color:var(--text-2);font-size:13px;margin-bottom:20px">Apakah ini kamu?</p>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <button onclick="resetKiosk()" class="btn btn-ghost"><i class="ti ti-x"></i> Bukan saya</button>
+          <button onclick="goToCamera()" class="btn btn-primary"><i class="ti ti-camera"></i> Ya, lanjut foto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: FOTO -->
+    <div class="step" id="step3">
+      <p style="text-align:center;font-size:13px;color:var(--text-2);margin-bottom:12px">
+        <i class="ti ti-camera"></i> Ambil foto selfie untuk absensi
+      </p>
+      <div class="camera-wrap">
+        <video id="videoEl" autoplay playsinline></video>
+        <button class="capture-btn" id="captureBtn" onclick="capturePhoto()"></button>
+      </div>
+      <canvas id="canvasEl"></canvas>
+      <img id="photoPreview" class="photo-preview" alt="Preview foto">
+      <div id="photoActions" style="display:none">
+        <div style="display:flex;gap:10px">
+          <button onclick="retakePhoto()" class="btn btn-secondary" style="flex:1"><i class="ti ti-refresh"></i> Ulangi</button>
+          <button onclick="submitAbsen()" class="btn btn-primary" style="flex:1"><i class="ti ti-check"></i> Konfirmasi Absen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: RESULT -->
+    <div class="step" id="step4">
+      <div class="result-wrap">
+        <img id="resultPhoto" class="result-photo" alt="Foto absen">
+        <div class="result-icon" id="resultIcon">✅</div>
+        <div class="result-title" id="resultTitle">Berhasil!</div>
+        <div class="result-msg"   id="resultMsg">Absensi tercatat</div>
+        <div id="resultTime" style="font-size:28px;font-weight:800;color:var(--primary-h);margin-bottom:20px"></div>
+        <button onclick="resetKiosk()" class="btn btn-primary" style="width:100%;padding:12px;font-size:15px">
+          <i class="ti ti-check"></i> Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let pin = '', foundUser = null, capturedPhoto = null, stream = null;
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('id-ID');
+  document.getElementById('dateDisplay').textContent = now.toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// PIN
+function pressNum(n) {
+  if (pin.length >= 4) return;
+  pin += n;
+  updateDots();
+  if (pin.length === 4) setTimeout(lookupPin, 200);
+}
+function pressDelete() { pin = pin.slice(0,-1); updateDots(); }
+function updateDots() {
+  for (let i=0; i<4; i++) document.getElementById('d'+i).classList.toggle('filled', i < pin.length);
+}
+
+async function lookupPin() {
+  try {
+    const res  = await fetch('/hr/kiosk/lookup', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ pin }) });
+    const data = await res.json();
+    if (data.status === 'success') {
+      foundUser = data.data;
+      showUserConfirm();
+    } else {
+      showPinError('PIN tidak ditemukan. Coba lagi.');
+    }
+  } catch(e) { showPinError('Koneksi gagal.'); }
+}
+
+function showPinError(msg) {
+  const el = document.getElementById('pinError');
+  el.textContent = msg;
+  el.style.display = 'block';
+  // Shake effect
+  el.style.animation = 'none';
+  setTimeout(() => { pin = ''; updateDots(); el.style.display = 'none'; }, 2000);
+}
+
+function showUserConfirm() {
+  document.getElementById('userInitial').textContent = foundUser.name.charAt(0).toUpperCase();
+  document.getElementById('userName').textContent    = foundUser.name;
+  document.getElementById('userRole').textContent    = foundUser.role.toUpperCase();
+  const isCheckIn = !foundUser.checked_in_today;
+  const typeEl = document.getElementById('actionType');
+  typeEl.textContent  = isCheckIn ? '📥 ABSEN MASUK' : '📤 ABSEN KELUAR';
+  typeEl.className    = 'action-type ' + (isCheckIn ? 'action-in' : 'action-out');
+  goToStep('step2');
+}
+
+function goToCamera() {
+  goToStep('step3');
+  startCamera();
+}
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } });
+    document.getElementById('videoEl').srcObject = stream;
+    document.getElementById('captureBtn').style.display = 'block';
+    document.getElementById('photoPreview').style.display = 'none';
+    document.getElementById('photoActions').style.display = 'none';
+  } catch(e) {
+    alert('Tidak dapat mengakses kamera: ' + e.message);
+  }
+}
+
+function capturePhoto() {
+  const video  = document.getElementById('videoEl');
+  const canvas = document.getElementById('canvasEl');
+  canvas.width  = video.videoWidth  || 640;
+  canvas.height = video.videoHeight || 480;
+  const ctx = canvas.getContext('2d');
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, 0, 0);
+  capturedPhoto = canvas.toDataURL('image/jpeg', 0.7);
+  // Show preview
+  const preview = document.getElementById('photoPreview');
+  preview.src = capturedPhoto;
+  preview.style.display = 'block';
+  document.getElementById('captureBtn').style.display = 'none';
+  document.getElementById('photoActions').style.display = 'block';
+  document.getElementById('videoEl').style.display = 'none';
+  // Stop camera
+  if (stream) stream.getTracks().forEach(t => t.stop());
+}
+
+function retakePhoto() {
+  capturedPhoto = null;
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('photoActions').style.display = 'none';
+  document.getElementById('captureBtn').style.display = 'block';
+  document.getElementById('videoEl').style.display = 'block';
+  startCamera();
+}
+
+async function submitAbsen() {
+  if (!capturedPhoto) { alert('Foto belum diambil!'); return; }
+  try {
+    const res  = await fetch('/hr/kiosk/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_id: foundUser.id, photo: capturedPhoto })
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      showResult(true, data.message, data.data);
+    } else {
+      showResult(false, data.message, null);
+    }
+  } catch(e) { showResult(false, 'Koneksi gagal', null); }
+}
+
+function showResult(success, message, data) {
+  document.getElementById('resultIcon').textContent  = success ? '✅' : '❌';
+  document.getElementById('resultTitle').textContent = success ? (foundUser?.name || 'Berhasil') : 'Gagal';
+  document.getElementById('resultMsg').textContent   = message;
+  document.getElementById('resultTime').textContent  = new Date().toLocaleTimeString('id-ID');
+  const photoEl = document.getElementById('resultPhoto');
+  if (capturedPhoto && success) { photoEl.src = capturedPhoto; photoEl.style.display = 'block'; }
+  else { photoEl.style.display = 'none'; }
+  goToStep('step4');
+  if (success) setTimeout(() => resetKiosk(), 5000);
+}
+
+function goToStep(id) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function resetKiosk() {
+  pin = ''; foundUser = null; capturedPhoto = null;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  updateDots();
+  document.getElementById('pinError').style.display = 'none';
+  document.getElementById('videoEl').style.display = 'block';
+  goToStep('step1');
+}
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+  if (document.getElementById('step1').classList.contains('active')) {
+    if (e.key >= '0' && e.key <= '9') pressNum(e.key);
+    if (e.key === 'Backspace') pressDelete();
+  }
+});
+</script>
+</body>
+</html>

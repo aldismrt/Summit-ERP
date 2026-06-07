@@ -1,0 +1,127 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/products">← Produk</a></div>
+<div style="max-width:800px">
+  <div class="page-header"><h1 class="page-title"><%= title %></h1></div>
+  <% if (errors) { %><div class="alert alert-error"><i class="ti ti-alert-circle"></i> Perbaiki kesalahan input<button class="alert-close" onclick="this.parentElement.remove()">×</button></div><% } %>
+  <form method="POST" action="<%= product?.id ? `/products/${product.id}?_method=PUT` : '/products' %>">
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-package"></i> Info Dasar</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Kode Produk <span class="required">*</span></label>
+          <input type="text" name="code" class="form-control <%= errors?.code ? 'is-error' : '' %>" value="<%= product?.code || '' %>" placeholder="PRD-001" required>
+          <% if (errors?.code) { %><span class="field-error"><%= errors.code[0] %></span><% } %>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Barcode</label>
+          <input type="text" name="barcode" class="form-control" value="<%= product?.barcode || '' %>" placeholder="8991234000001">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nama Produk <span class="required">*</span></label>
+        <input type="text" name="name" class="form-control <%= errors?.name ? 'is-error' : '' %>" value="<%= product?.name || '' %>" required>
+        <% if (errors?.name) { %><span class="field-error"><%= errors.name[0] %></span><% } %>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Brand</label>
+          <input type="text" name="brand" class="form-control" value="<%= product?.brand || '' %>" placeholder="Eiger, Consina, REI...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Satuan</label>
+          <select name="unit" class="form-control">
+            <% ['pcs','pasang','set','kg','meter','lusin'].forEach(u => { %>
+            <option value="<%= u %>" <%= product?.unit === u ? 'selected' : '' %>><%= u %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Kategori</label>
+          <select name="category_id" class="form-control">
+            <option value="">-- Pilih Kategori --</option>
+            <% categories.forEach(c => { %><option value="<%= c.id %>" <%= product?.category_id == c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Supplier</label>
+          <select name="supplier_id" class="form-control">
+            <option value="">-- Pilih Supplier --</option>
+            <% suppliers.forEach(s => { %><option value="<%= s.id %>" <%= product?.supplier_id == s.id ? 'selected' : '' %>><%= s.name %></option><% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deskripsi</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="Deskripsi produk..."><%= product?.description || '' %></textarea>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-cash"></i> Harga & Stok</div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="form-label">Harga Beli (HPP) <span class="required">*</span></label>
+          <input type="number" name="cost_price" class="form-control" value="<%= product?.cost_price || '' %>" min="0" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Harga Jual <span class="required">*</span></label>
+          <input type="number" name="sell_price" class="form-control" value="<%= product?.sell_price || '' %>" min="0" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Harga Member</label>
+          <input type="number" name="member_price" class="form-control" value="<%= product?.member_price || '' %>" min="0">
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="form-label">Stok Awal <span class="required">*</span></label>
+          <input type="number" name="stock" class="form-control" value="<%= product?.stock ?? 0 %>" min="0" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stok Minimum</label>
+          <input type="number" name="stock_min" class="form-control" value="<%= product?.stock_min ?? 5 %>" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lokasi Gudang</label>
+          <input type="text" name="warehouse_location" class="form-control" value="<%= product?.warehouse_location || '' %>" placeholder="Rak A-1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Garansi (bulan)</label>
+        <input type="number" name="warranty_months" class="form-control" value="<%= product?.warranty_months ?? 0 %>" min="0" style="max-width:200px">
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-tent"></i> Opsi Rental</div>
+      <div class="form-group">
+        <label class="toggle-wrap">
+          <input type="checkbox" name="is_rentable" class="toggle-input" <%= product?.is_rentable ? 'checked' : '' %>>
+          <span class="toggle-track"></span>
+          <span class="toggle-label">Produk bisa disewa</span>
+        </label>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Harga Sewa / Hari</label>
+        <input type="number" name="rental_price_day" class="form-control" value="<%= product?.rental_price_day || '' %>" min="0" style="max-width:200px" placeholder="0">
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-settings"></i> Status</div>
+      <label class="toggle-wrap">
+        <input type="checkbox" name="is_active" class="toggle-input" <%= product?.is_active !== false ? 'checked' : '' %>>
+        <span class="toggle-track"></span>
+        <span class="toggle-label">Produk Aktif</span>
+      </label>
+    </div>
+
+    <div class="flex gap-8">
+      <a href="/products" class="btn btn-ghost"><i class="ti ti-arrow-left"></i> Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy"></i> <%= product?.id ? 'Simpan Perubahan' : 'Tambah Produk' %></button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

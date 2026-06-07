@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/transactions">← Transaksi</a></div>
+<div class="page-header">
+  <div><h1 class="page-title"><%= transaction.invoice_number %></h1><p class="page-subtitle"><span class="badge <%= transaction.status==='paid'?'badge-green':transaction.status==='void'?'badge-red':'badge-gray' %>"><%= transaction.status %></span></p></div>
+  <div class="flex gap-8">
+    <% if (transaction.status === 'paid') { %>
+    <form method="POST" action="/transactions/<%= transaction.id %>/void" onsubmit="return confirm('Void transaksi ini? Stok akan dikembalikan.')">
+      <button class="btn btn-danger"><i class="ti ti-ban"></i> Void</button>
+    </form>
+    <% } %>
+  </div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Detail Transaksi</span></div>
+    <div class="card-body">
+      <table style="width:100%;font-size:13px">
+        <tr><td class="text-muted" style="padding:5px 0;width:40%">Pelanggan</td><td><%= transaction.customer?.name||'Umum' %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Kasir</td><td><%= transaction.user?.name||'-' %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Subtotal</td><td><%= formatRp(transaction.subtotal) %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Diskon</td><td class="color-red">- <%= formatRp(transaction.discount_amount) %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Total</td><td class="fw-700 color-green text-lg"><%= formatRp(transaction.total) %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Dibayar</td><td><%= formatRp(transaction.paid_amount) %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Kembalian</td><td><%= formatRp(transaction.change_amount) %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Poin Diperoleh</td><td class="color-amber fw-600">+<%= transaction.points_earned||0 %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Waktu</td><td><%= transaction.paid_at ? new Date(transaction.paid_at).toLocaleString('id-ID') : '-' %></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="ti ti-list"></i> Item Dibeli</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Produk</th><th>Qty</th><th>Harga</th><th class="td-right">Subtotal</th></tr></thead>
+        <tbody>
+          <% (transaction.items||[]).forEach(i => { %><tr>
+            <td class="fw-600"><%= i.product_name %></td>
+            <td><%= i.qty %></td>
+            <td class="text-sm"><%= formatRp(i.unit_price) %></td>
+            <td class="td-right fw-600"><%= formatRp(i.subtotal) %></td>
+          </tr><% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

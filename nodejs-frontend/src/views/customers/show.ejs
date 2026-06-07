@@ -1,0 +1,74 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/customers">← Pelanggan</a></div>
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><%= customer.name %></h1>
+    <p class="page-subtitle mono"><%= customer.member_code %> · <span class="badge <%= customer.tier==='platinum'?'badge-platinum':customer.tier==='gold'?'badge-gold':customer.tier==='silver'?'badge-blue':'badge-gray' %>"><%= customer.tier?.toUpperCase() %></span></p>
+  </div>
+  <div class="flex gap-8">
+    <a href="/customers/<%= customer.id %>/edit" class="btn btn-warning"><i class="ti ti-edit"></i> Edit</a>
+  </div>
+</div>
+<div class="grid-2">
+  <div>
+    <div class="card mb-4">
+      <div class="card-header"><span class="card-title">Informasi Member</span></div>
+      <div class="card-body">
+        <div class="stats-grid" style="grid-template-columns:1fr 1fr;margin-bottom:16px">
+          <div class="stat-card c-amber"><div class="stat-label">Total Poin</div><div class="stat-value color-amber"><%= customer.points || 0 %></div></div>
+          <div class="stat-card c-green"><div class="stat-label">Total Belanja</div><div class="stat-value" style="font-size:16px"><%= formatRp(customer.total_spend) %></div></div>
+        </div>
+        <table style="width:100%;font-size:13px">
+          <tr><td class="text-muted" style="padding:5px 0;width:40%">Telepon</td><td><%= customer.phone || '-' %></td></tr>
+          <tr><td class="text-muted" style="padding:5px 0">Email</td><td><%= customer.email || '-' %></td></tr>
+          <tr><td class="text-muted" style="padding:5px 0">Level</td><td><span class="badge badge-blue"><%= customer.experience_level %></span></td></tr>
+          <tr><td class="text-muted" style="padding:5px 0">Sepatu</td><td><%= customer.shoe_size || '-' %></td></tr>
+          <tr><td class="text-muted" style="padding:5px 0">Carrier</td><td><%= customer.carrier_size || '-' %></td></tr>
+          <tr><td class="text-muted" style="padding:5px 0">Gunung</td><td><%= Array.isArray(customer.mountains_climbed) ? customer.mountains_climbed.join(', ') || '-' : '-' %></td></tr>
+          <tr><td class="text-muted" style="padding:5px 0">Bergabung</td><td><%= customer.joined_at ? new Date(customer.joined_at).toLocaleDateString('id-ID',{year:'numeric',month:'long',day:'numeric'}) : '-' %></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card mb-4">
+      <div class="card-header"><span class="card-title"><i class="ti ti-receipt"></i> Transaksi Terakhir</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Invoice</th><th>Total</th><th>Status</th><th>Tgl</th></tr></thead>
+          <tbody>
+            <% (customer.transactions || []).slice(0,5).forEach(t => { %>
+            <tr>
+              <td class="mono text-xs"><a href="/transactions/<%= t.id %>"><%= t.invoice_number %></a></td>
+              <td class="fw-600 color-green text-sm"><%= formatRp(t.total) %></td>
+              <td><span class="badge <%= t.status==='paid'?'badge-green':'badge-amber' %>"><%= t.status %></span></td>
+              <td class="text-xs text-muted"><%= new Date(t.created_at).toLocaleDateString('id-ID') %></td>
+            </tr>
+            <% }) %>
+            <% if (!customer.transactions?.length) { %><tr><td colspan="4" class="text-muted text-sm" style="text-align:center;padding:16px">Belum ada transaksi</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="ti ti-tent"></i> Rental Aktif</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No. Rental</th><th>Total</th><th>Kembali</th><th>Status</th></tr></thead>
+          <tbody>
+            <% (customer.rentals || []).slice(0,3).forEach(r => { %>
+            <tr>
+              <td class="mono text-xs"><%= r.rental_number %></td>
+              <td class="text-sm"><%= formatRp(r.total_price) %></td>
+              <td class="text-xs"><%= r.expected_return_date %></td>
+              <td><span class="badge <%= r.status==='active'?'badge-green':r.status==='overdue'?'badge-red':'badge-gray' %>"><%= r.status %></span></td>
+            </tr>
+            <% }) %>
+            <% if (!customer.rentals?.length) { %><tr><td colspan="4" class="text-muted text-sm" style="text-align:center;padding:16px">Tidak ada rental</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

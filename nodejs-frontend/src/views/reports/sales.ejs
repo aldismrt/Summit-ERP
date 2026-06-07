@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/reports">← Laporan</a></div>
+<div class="page-header"><h1 class="page-title">Laporan Penjualan</h1></div>
+<form class="filter-bar" method="GET">
+  <div class="form-group" style="margin:0"><label class="form-label" style="margin-bottom:4px">Dari</label><input type="date" name="from" class="form-control" value="<%= query?.from || new Date(new Date().setDate(1)).toISOString().split('T')[0] %>"></div>
+  <div class="form-group" style="margin:0"><label class="form-label" style="margin-bottom:4px">Sampai</label><input type="date" name="to" class="form-control" value="<%= query?.to || new Date().toISOString().split('T')[0] %>"></div>
+  <div style="align-self:flex-end"><button class="btn btn-secondary">Tampilkan</button></div>
+</form>
+<% if (report) { %>
+<div class="stats-grid">
+  <div class="stat-card c-green"><div class="stat-label">Total Transaksi</div><div class="stat-value"><%= report.summary?.total_trx||0 %></div></div>
+  <div class="stat-card c-blue"><div class="stat-label">Total Revenue</div><div class="stat-value" style="font-size:16px"><%= formatRp(report.summary?.total_revenue||0) %></div></div>
+  <div class="stat-card c-amber"><div class="stat-label">Rata-rata Order</div><div class="stat-value" style="font-size:16px"><%= formatRp(report.summary?.avg_order||0) %></div></div>
+  <div class="stat-card c-red"><div class="stat-label">Total Diskon</div><div class="stat-value" style="font-size:16px"><%= formatRp(report.summary?.total_discount||0) %></div></div>
+</div>
+<div class="card">
+  <div class="card-header"><span class="card-title">Grafik Penjualan</span></div>
+  <div class="card-body"><div class="chart-container" style="height:280px"><canvas id="salesChart"></canvas></div></div>
+</div>
+<script>
+const labels   = <%- JSON.stringify((report.chart||[]).map(d=>d.period)) %>;
+const revenues = <%- JSON.stringify((report.chart||[]).map(d=>parseFloat(d.revenue))) %>;
+new Chart(document.getElementById('salesChart').getContext('2d'), {
+  type:'bar', data:{ labels, datasets:[{ label:'Revenue', data:revenues, backgroundColor:'rgba(26,143,90,.7)', borderColor:'#1a8f5a', borderWidth:1, borderRadius:4 }] },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{color:'#1e3048'},ticks:{color:'#8fa6be',font:{size:11}}}, y:{grid:{color:'#1e3048'},ticks:{color:'#8fa6be',font:{size:11},callback:v=>'Rp '+Number(v).toLocaleString('id-ID')}} } }
+});
+</script>
+<% } %>
+<%- include('../partials/footer') %>

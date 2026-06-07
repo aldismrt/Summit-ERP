@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/reports">← Laporan</a></div>
+<div class="page-header"><h1 class="page-title">Laporan Stok</h1></div>
+<% if (report) { %>
+<div class="stats-grid">
+  <div class="stat-card c-blue"><div class="stat-label">Total Produk</div><div class="stat-value"><%= report.overview?.total_products||0 %></div></div>
+  <div class="stat-card c-green"><div class="stat-label">Nilai Stok (HPP)</div><div class="stat-value" style="font-size:15px"><%= formatRp(report.overview?.stock_value||0) %></div></div>
+  <div class="stat-card c-amber"><div class="stat-label">Stok Menipis</div><div class="stat-value color-amber"><%= report.overview?.low_stock_count||0 %></div></div>
+  <div class="stat-card c-red"><div class="stat-label">Stok Habis</div><div class="stat-value color-red"><%= report.overview?.out_of_stock_count||0 %></div></div>
+</div>
+<div class="card">
+  <div class="card-header"><span class="card-title"><i class="ti ti-alert-triangle"></i> Produk Stok Menipis / Habis</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kode</th><th>Produk</th><th>Kategori</th><th>Stok</th><th>Min. Stok</th><th>Harga Jual</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% (report.low_stock_products||[]).forEach(p => { %>
+        <tr>
+          <td class="mono text-xs"><%= p.code %></td>
+          <td class="fw-600"><%= p.name %></td>
+          <td><span class="badge badge-blue"><%= p.category?.name||'-' %></span></td>
+          <td><span class="fw-700 <%= p.stock===0?'color-red':'color-amber' %>"><%= p.stock %></span></td>
+          <td class="text-muted"><%= p.stock_min %></td>
+          <td><%= formatRp(p.sell_price) %></td>
+          <td><a href="/purchases/new" class="btn btn-xs btn-primary"><i class="ti ti-shopping-cart"></i> Buat PO</a></td>
+        </tr>
+        <% }) %>
+        <% if (!report.low_stock_products?.length) { %><tr><td colspan="7" style="text-align:center;padding:20px" class="color-green">✅ Semua stok aman!</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

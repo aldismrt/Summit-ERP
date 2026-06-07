@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/employees">← Karyawan</a></div>
+<div style="max-width:600px">
+  <div class="page-header"><h1 class="page-title"><%= title %></h1></div>
+  <form method="POST" action="<%= user?.id ? `/employees/${user.id}?_method=PUT` : '/employees' %>">
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-id-badge"></i> Info Karyawan</div>
+      <div class="form-group"><label class="form-label">Nama Lengkap <span class="required">*</span></label><input type="text" name="name" class="form-control" value="<%= user?.name||'' %>" required></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Email <span class="required">*</span></label><input type="email" name="email" class="form-control" value="<%= user?.email||'' %>" required></div>
+        <div class="form-group"><label class="form-label">Telepon</label><input type="text" name="phone" class="form-control" value="<%= user?.phone||'' %>"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Role <span class="required">*</span></label>
+          <select name="role" class="form-control" required>
+            <% ['admin','kasir','gudang','owner'].forEach(r => { %><option value="<%= r %>" <%= user?.role===r?'selected':'' %>><%= r.charAt(0).toUpperCase()+r.slice(1) %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Password <%= user?.id?'(Biarkan kosong jika tidak diubah)':'' %> <% if(!user?.id){ %><span class="required">*</span><% } %></label><input type="password" name="password" class="form-control" <%= !user?.id?'required':'' %> placeholder="Min. 6 karakter"></div>
+      </div>
+      <% if (user?.id) { %>
+      <label class="toggle-wrap"><input type="checkbox" name="is_active" class="toggle-input" <%= user?.is_active!==false?'checked':'' %>><span class="toggle-track"></span><span class="toggle-label">Aktif</span></label>
+      <% } %>
+    </div>
+    <div class="flex gap-8"><a href="/employees" class="btn btn-ghost">Batal</a><button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy"></i> <%= user?.id?'Simpan':'Tambah Karyawan' %></button></div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,84 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/products">← Produk</a></div>
+<div class="page-header">
+  <div><h1 class="page-title"><%= product.name %></h1><p class="page-subtitle mono"><%= product.code %></p></div>
+  <div class="flex gap-8">
+    <a href="/products/<%= product.id %>/edit" class="btn btn-warning"><i class="ti ti-edit"></i> Edit</a>
+    <form method="POST" action="/products/<%= product.id %>?_method=DELETE" onsubmit="return confirmDelete('<%= product.name %>')">
+      <button class="btn btn-danger"><i class="ti ti-trash"></i> Hapus</button>
+    </form>
+  </div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="ti ti-info-circle"></i> Detail Produk</span></div>
+    <div class="card-body">
+      <table style="width:100%;font-size:13px">
+        <tr><td class="text-muted" style="padding:6px 0;width:40%">Kategori</td><td><span class="badge badge-blue"><%= product.category?.name || '-' %></span></td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Brand</td><td class="fw-600"><%= product.brand || '-' %></td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Supplier</td><td><%= product.supplier?.name || '-' %></td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Harga Beli</td><td class="fw-600"><%= formatRp(product.cost_price) %></td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Harga Jual</td><td class="fw-600 color-green text-lg"><%= formatRp(product.sell_price) %></td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Harga Member</td><td><%= product.member_price ? formatRp(product.member_price) : '-' %></td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Stok</td><td><span class="fw-700 <%= product.stock <= product.stock_min ? 'color-red' : 'color-green' %>"><%= product.stock %> <%= product.unit %></span></td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Stok Min</td><td><%= product.stock_min %></td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Lokasi</td><td class="mono"><%= product.warehouse_location || '-' %></td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Bisa Sewa</td><td><span class="badge <%= product.is_rentable ? 'badge-green' : 'badge-gray' %>"><%= product.is_rentable ? 'Ya — '+formatRp(product.rental_price_day)+'/hari' : 'Tidak' %></span></td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Garansi</td><td><%= product.warranty_months > 0 ? product.warranty_months+' bulan' : 'Tanpa garansi' %></td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Status</td><td><span class="badge <%= product.is_active ? 'badge-green' : 'badge-red' %>"><%= product.is_active ? 'Aktif' : 'Nonaktif' %></span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <!-- Adjust Stock -->
+    <div class="card mb-4">
+      <div class="card-header"><span class="card-title"><i class="ti ti-adjustments"></i> Sesuaikan Stok</span><span class="fw-700 color-green"><%= product.stock %> <%= product.unit %></span></div>
+      <div class="card-body">
+        <form method="POST" action="/products/<%= product.id %>/stock">
+          <div class="form-row" style="margin-bottom:10px">
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Jenis</label>
+              <select name="type" class="form-control">
+                <option value="in">➕ Stok Masuk</option>
+                <option value="out">➖ Stok Keluar</option>
+                <option value="adjustment">🔄 Penyesuaian</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Jumlah</label>
+              <input type="number" name="qty" class="form-control" min="1" required placeholder="0">
+            </div>
+          </div>
+          <div class="form-group">
+            <input type="text" name="notes" class="form-control" placeholder="Keterangan (opsional)">
+          </div>
+          <button class="btn btn-primary btn-sm"><i class="ti ti-check"></i> Update Stok</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Stock History -->
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="ti ti-history"></i> Riwayat Stok</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tanggal</th><th>Tipe</th><th>Qty</th><th>Sesudah</th><th>Oleh</th></tr></thead>
+          <tbody>
+            <% (product.stock_movements || []).slice(0,8).forEach(m => { %>
+            <tr>
+              <td class="text-xs text-muted"><%= new Date(m.created_at).toLocaleDateString('id-ID') %></td>
+              <td><span class="badge <%= m.type==='in'||m.type==='rental_in'?'badge-green':m.type==='adjustment'?'badge-blue':'badge-red' %>"><%= m.type %></span></td>
+              <td class="fw-600 <%= m.qty > 0 ? 'color-green' : 'color-red' %>"><%= m.qty > 0 ? '+'+m.qty : m.qty %></td>
+              <td><%= m.stock_after %></td>
+              <td class="text-xs"><%= m.user?.name || '-' %></td>
+            </tr>
+            <% }) %>
+            <% if (!product.stock_movements?.length) { %><tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:16px">Belum ada riwayat</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

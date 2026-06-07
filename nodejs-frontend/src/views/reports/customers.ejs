@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/reports">← Laporan</a></div>
+<div class="page-header"><h1 class="page-title">Laporan Pelanggan</h1></div>
+<% if (report) { %>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Distribusi Tier Member</span></div>
+    <div class="card-body"><div class="chart-container" style="height:200px"><canvas id="tierChart"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="ti ti-trophy"></i> Top 10 Pelanggan</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Member</th><th>Tier</th><th class="td-right">Total Belanja</th></tr></thead>
+        <tbody>
+          <% (report.top_customers||[]).forEach((c,i) => { %>
+          <tr>
+            <td><span class="badge <%= i<3?'badge-gold':'badge-gray' %>"><%= i+1 %></span></td>
+            <td><div class="fw-600"><%= c.name %></div><div class="text-xs mono text-muted"><%= c.member_code %></div></td>
+            <td><span class="badge <%= c.tier==='platinum'?'badge-platinum':c.tier==='gold'?'badge-gold':c.tier==='silver'?'badge-blue':'badge-gray' %>"><%= c.tier?.toUpperCase() %></span></td>
+            <td class="td-right fw-600 color-green"><%= formatRp(c.total_spend) %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+const tierData = <%- JSON.stringify(report.by_tier||[]) %>;
+new Chart(document.getElementById('tierChart').getContext('2d'), {
+  type:'doughnut', data:{ labels: tierData.map(t=>t.tier?.toUpperCase()), datasets:[{ data: tierData.map(t=>t.count), backgroundColor:['#7c5c1e','#8fa6be','#c9a227','#94a3b8'], borderColor:'transparent', borderWidth:0 }] },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ color:'#8fa6be', font:{size:12} } } } }
+});
+</script>
+<% } %>
+<%- include('../partials/footer') %>

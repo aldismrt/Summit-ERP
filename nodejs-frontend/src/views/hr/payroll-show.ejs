@@ -1,0 +1,76 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/hr/payroll">← Penggajian</a></div>
+<div class="page-header">
+  <div><h1 class="page-title">Slip Gaji — <%= payroll.user?.name %></h1>
+    <p class="page-subtitle mono"><%= payroll.payroll_number %> · Periode <%= payroll.month %>/<%= payroll.year %></p>
+  </div>
+  <div class="flex gap-8">
+    <% if (payroll.status === 'draft') { %>
+    <form method="POST" action="/hr/payroll/<%= payroll.id %>/approve">
+      <button class="btn btn-primary"><i class="ti ti-check"></i> Setujui</button>
+    </form>
+    <% } %>
+    <% if (payroll.status === 'approved') { %>
+    <form method="POST" action="/hr/payroll/<%= payroll.id %>/mark-paid">
+      <button class="btn btn-primary"><i class="ti ti-cash"></i> Tandai Dibayar</button>
+    </form>
+    <% } %>
+    <button onclick="window.print()" class="btn btn-secondary"><i class="ti ti-printer"></i> Print</button>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Info Kehadiran -->
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="ti ti-calendar-check"></i> Rekap Kehadiran</span></div>
+    <div class="card-body">
+      <div class="stats-grid" style="grid-template-columns:1fr 1fr;margin-bottom:16px">
+        <div class="stat-card c-green"><div class="stat-label">Hadir</div><div class="stat-value"><%= payroll.present_days %></div><div class="stat-sub">dari <%= payroll.working_days %> hari kerja</div></div>
+        <div class="stat-card c-red"><div class="stat-label">Absen</div><div class="stat-value"><%= payroll.absent_days %></div><div class="stat-sub">hari</div></div>
+        <div class="stat-card c-amber"><div class="stat-label">Terlambat</div><div class="stat-value"><%= payroll.late_count %>x</div><div class="stat-sub">kali</div></div>
+        <div class="stat-card c-blue"><div class="stat-label">Lembur</div><div class="stat-value"><%= payroll.overtime_hours %>j</div><div class="stat-sub">jam</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slip Gaji -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="ti ti-receipt"></i> Detail Gaji</span>
+      <span class="badge <%= payroll.status==='paid'?'badge-green':payroll.status==='approved'?'badge-blue':'badge-gray' %>"><%= payroll.status?.toUpperCase() %></span>
+    </div>
+    <div class="card-body">
+      <table style="width:100%;font-size:13px">
+        <tr style="border-bottom:1px solid var(--border)"><td colspan="2" style="padding:8px 0;font-weight:700;color:var(--accent)">PENDAPATAN</td></tr>
+        <tr><td style="padding:5px 0">Gaji Pokok</td><td style="text-align:right" class="fw-600"><%= formatRp(payroll.basic_salary) %></td></tr>
+        <% if (payroll.overtime_pay > 0) { %>
+        <tr><td style="padding:5px 0">Upah Lembur (<%= payroll.overtime_hours %>j)</td><td style="text-align:right" class="color-green"><%= formatRp(payroll.overtime_pay) %></td></tr>
+        <% } %>
+        <% if (payroll.total_allowance > 0) { %>
+        <tr><td style="padding:5px 0">Total Tunjangan</td><td style="text-align:right" class="color-green"><%= formatRp(payroll.total_allowance) %></td></tr>
+        <% } %>
+        <tr style="border-top:1px solid var(--border)"><td style="padding:8px 0;font-weight:700">Gaji Kotor</td><td style="text-align:right;font-weight:700"><%= formatRp(payroll.gross_salary) %></td></tr>
+
+        <tr style="border-bottom:1px solid var(--border);margin-top:8px"><td colspan="2" style="padding:8px 0;font-weight:700;color:var(--danger)">POTONGAN</td></tr>
+        <% if (payroll.absence_deduction > 0) { %>
+        <tr><td style="padding:5px 0">Potongan Absen (<%= payroll.absent_days %> hari)</td><td style="text-align:right" class="color-red">- <%= formatRp(payroll.absence_deduction) %></td></tr>
+        <% } %>
+        <% if (payroll.late_deduction > 0) { %>
+        <tr><td style="padding:5px 0">Potongan Keterlambatan</td><td style="text-align:right" class="color-red">- <%= formatRp(payroll.late_deduction) %></td></tr>
+        <% } %>
+        <% if (payroll.total_deduction > 0) { %>
+        <tr style="border-top:1px solid var(--border)"><td style="padding:8px 0;font-weight:700">Total Potongan</td><td style="text-align:right;font-weight:700;color:var(--danger)">- <%= formatRp(payroll.total_deduction) %></td></tr>
+        <% } %>
+
+        <tr style="border-top:2px solid var(--border-2)">
+          <td style="padding:12px 0;font-size:16px;font-weight:800">GAJI BERSIH</td>
+          <td style="text-align:right;font-size:18px;font-weight:800;color:var(--primary-h)"><%= formatRp(payroll.net_salary) %></td>
+        </tr>
+        <% if (payroll.paid_date) { %>
+        <tr><td class="text-muted" style="padding:5px 0">Tanggal Bayar</td><td style="text-align:right" class="color-green fw-600"><%= payroll.paid_date %></td></tr>
+        <% } %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

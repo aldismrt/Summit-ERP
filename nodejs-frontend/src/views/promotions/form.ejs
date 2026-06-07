@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/promotions">← Promo</a></div>
+<div style="max-width:650px">
+  <div class="page-header"><h1 class="page-title">Buat Promo Baru</h1></div>
+  <form method="POST" action="/promotions">
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-discount-2"></i> Detail Promo</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Kode Promo <span class="required">*</span></label><input type="text" name="code" class="form-control" value="<%= promo?.code||'' %>" style="text-transform:uppercase" placeholder="SUMMIT10" required></div>
+        <div class="form-group"><label class="form-label">Tipe <span class="required">*</span></label>
+          <select name="type" class="form-control" required>
+            <option value="percentage">Persentase (%)</option>
+            <option value="fixed">Nominal Tetap (Rp)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Nama Promo <span class="required">*</span></label><input type="text" name="name" class="form-control" value="<%= promo?.name||'' %>" required></div>
+      <div class="form-group"><label class="form-label">Deskripsi</label><textarea name="description" class="form-control" rows="2"><%= promo?.description||'' %></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nilai <span class="required">*</span></label><input type="number" name="value" class="form-control" value="<%= promo?.value||'' %>" required placeholder="10 (untuk 10%)"></div>
+        <div class="form-group"><label class="form-label">Maks. Diskon (Rp)</label><input type="number" name="max_discount" class="form-control" value="<%= promo?.max_discount||'' %>" placeholder="Kosongkan = tidak terbatas"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Min. Belanja (Rp)</label><input type="number" name="min_purchase" class="form-control" value="<%= promo?.min_purchase||0 %>"></div>
+        <div class="form-group"><label class="form-label">Limit Penggunaan</label><input type="number" name="usage_limit" class="form-control" value="<%= promo?.usage_limit||'' %>" placeholder="Kosongkan = unlimited"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Berlaku Dari <span class="required">*</span></label><input type="date" name="start_date" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>" required></div>
+        <div class="form-group"><label class="form-label">Berlaku Sampai <span class="required">*</span></label><input type="date" name="end_date" class="form-control" required></div>
+      </div>
+      <div class="flex gap-8" style="margin-top:8px">
+        <label class="toggle-wrap"><input type="checkbox" name="member_only" class="toggle-input" <%= promo?.member_only?'checked':'' %>><span class="toggle-track"></span><span class="toggle-label">Khusus Member</span></label>
+        <label class="toggle-wrap" style="margin-left:16px"><input type="checkbox" name="is_active" class="toggle-input" checked><span class="toggle-track"></span><span class="toggle-label">Aktif</span></label>
+      </div>
+    </div>
+    <div class="flex gap-8">
+      <a href="/promotions" class="btn btn-ghost">Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy"></i> Buat Promo</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

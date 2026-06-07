@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">Servis Alat</h1><p class="page-subtitle"><%= meta?.total||services?.length||0 %> total tiket servis</p></div>
+  <a href="/services/new" class="btn btn-primary"><i class="ti ti-plus"></i> Terima Servis</a>
+</div>
+<form class="filter-bar" method="GET">
+  <div class="filter-search"><i class="ti ti-search"></i><input type="text" name="search" class="form-control" placeholder="Cari no. servis / nama alat..." value="<%= query?.search||'' %>"></div>
+  <select name="status" class="form-control" style="width:160px">
+    <option value="">Semua Status</option>
+    <% ['received','diagnosing','waiting_parts','in_progress','done','delivered','cancelled'].forEach(s => { %>
+    <option value="<%= s %>" <%= query?.status===s?'selected':'' %>><%= s.replace('_',' ').toUpperCase() %></option><% }) %>
+  </select>
+  <button class="btn btn-secondary">Filter</button>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>No. Servis</th><th>Pelanggan</th><th>Alat</th><th>Keluhan</th><th>Est. Biaya</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% (services||[]).forEach(s => { %>
+        <tr>
+          <td class="mono text-xs fw-600"><a href="/services/<%= s.id %>"><%= s.service_number %></a></td>
+          <td><%= s.customer?.name||'Umum' %></td>
+          <td class="fw-600"><%= s.item_name %> <span class="text-muted text-xs"><%= s.item_brand||'' %></span></td>
+          <td class="text-sm text-muted" style="max-width:200px"><%= s.complaint?.slice(0,60) %>...</td>
+          <td><%= formatRp(s.estimated_cost) %></td>
+          <td><span class="badge <%=
+            s.status==='done'||s.status==='delivered'?'badge-green':
+            s.status==='in_progress'?'badge-blue':
+            s.status==='received'?'badge-gray':
+            s.status==='cancelled'?'badge-red':'badge-amber' %>"><%= s.status.replace('_',' ') %></span></td>
+          <td><a href="/services/<%= s.id %>" class="btn btn-xs btn-secondary"><i class="ti ti-eye"></i></a></td>
+        </tr>
+        <% }) %>
+        <% if (!services?.length) { %><tr><td colspan="7" style="text-align:center;padding:30px"><div class="text-muted">Belum ada tiket servis</div></td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

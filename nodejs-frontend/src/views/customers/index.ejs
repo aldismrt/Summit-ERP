@@ -1,0 +1,49 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">Pelanggan & Member</h1><p class="page-subtitle"><%= meta?.total || 0 %> member terdaftar</p></div>
+  <a href="/customers/new" class="btn btn-primary"><i class="ti ti-user-plus"></i> Daftar Member</a>
+</div>
+<form class="filter-bar" method="GET">
+  <div class="filter-search"><i class="ti ti-search"></i><input type="text" name="search" class="form-control" placeholder="Cari nama, telepon, kode member..." value="<%= query.search||'' %>"></div>
+  <select name="tier" class="form-control" style="width:130px">
+    <option value="">Semua Tier</option>
+    <% ['bronze','silver','gold','platinum'].forEach(t => { %><option value="<%= t %>" <%= query.tier===t?'selected':'' %>><%= t.charAt(0).toUpperCase()+t.slice(1) %></option><% }) %>
+  </select>
+  <button class="btn btn-secondary">Filter</button>
+  <a href="/customers" class="btn btn-ghost">Reset</a>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kode Member</th><th>Nama</th><th>Telepon</th><th>Tier</th><th>Poin</th><th>Total Belanja</th><th>Level</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% (customers || []).forEach(c => { %>
+        <tr>
+          <td class="td-mono"><%= c.member_code %></td>
+          <td class="fw-600"><%= c.name %></td>
+          <td><%= c.phone || '-' %></td>
+          <td><span class="badge <%= c.tier==='platinum'?'badge-platinum':c.tier==='gold'?'badge-gold':c.tier==='silver'?'badge-blue':'badge-gray' %>"><%= c.tier?.toUpperCase() %></span></td>
+          <td class="fw-600 color-amber"><%= c.points || 0 %></td>
+          <td class="color-green fw-600"><%= formatRp(c.total_spend) %></td>
+          <td><span class="badge badge-gray"><%= c.experience_level %></span></td>
+          <td>
+            <div class="flex gap-8">
+              <a href="/customers/<%= c.id %>" class="btn btn-xs btn-secondary"><i class="ti ti-eye"></i></a>
+              <a href="/customers/<%= c.id %>/edit" class="btn btn-xs btn-warning"><i class="ti ti-edit"></i></a>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+        <% if (!customers?.length) { %>
+        <tr><td colspan="8" style="text-align:center;padding:30px"><div class="empty-icon">👥</div><div class="text-muted">Belum ada member</div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% if (meta?.last_page > 1) { %>
+<div class="pagination">
+  <% for(let i=1;i<=meta.last_page;i++) { %><a href="?page=<%= i %>&search=<%= query.search||'' %>&tier=<%= query.tier||'' %>" class="page-btn <%= meta.current_page===i?'active':'' %>"><%= i %></a><% } %>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

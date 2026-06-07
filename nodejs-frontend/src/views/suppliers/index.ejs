@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">Supplier</h1><p class="page-subtitle"><%= meta?.total || suppliers?.length || 0 %> supplier aktif</p></div>
+  <a href="/suppliers/new" class="btn btn-primary"><i class="ti ti-plus"></i> Tambah Supplier</a>
+</div>
+<form class="filter-bar" method="GET">
+  <div class="filter-search"><i class="ti ti-search"></i><input type="text" name="search" class="form-control" placeholder="Cari nama, kode, kontak..." value="<%= query?.search||'' %>"></div>
+  <button class="btn btn-secondary">Filter</button>
+  <a href="/suppliers" class="btn btn-ghost">Reset</a>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kode</th><th>Nama Supplier</th><th>Kontak</th><th>Telepon</th><th>Kota</th><th>Termin</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% (suppliers||[]).forEach(s => { %>
+        <tr>
+          <td class="mono"><%= s.code %></td>
+          <td class="fw-600"><%= s.name %></td>
+          <td class="text-sm text-muted"><%= s.contact_person||'-' %></td>
+          <td><%= s.phone||'-' %></td>
+          <td><%= s.city||'-' %></td>
+          <td><%= s.payment_terms %> hari</td>
+          <td><div class="flex gap-8">
+            <a href="/suppliers/<%= s.id %>" class="btn btn-xs btn-secondary"><i class="ti ti-eye"></i></a>
+            <a href="/suppliers/<%= s.id %>/edit" class="btn btn-xs btn-warning"><i class="ti ti-edit"></i></a>
+            <form method="POST" action="/suppliers/<%= s.id %>?_method=DELETE" onsubmit="return confirmDelete('<%= s.name %>')" style="display:inline">
+              <button class="btn btn-xs btn-danger"><i class="ti ti-trash"></i></button>
+            </form>
+          </div></td>
+        </tr>
+        <% }) %>
+        <% if (!suppliers?.length) { %><tr><td colspan="7" style="text-align:center;padding:30px"><div class="text-muted">Belum ada supplier</div></td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

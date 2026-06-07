@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">Rental Alat</h1><p class="page-subtitle"><%= meta?.total||rentals?.length||0 %> total rental</p></div>
+  <a href="/rentals/new" class="btn btn-primary"><i class="ti ti-plus"></i> Buat Rental</a>
+</div>
+<form class="filter-bar" method="GET">
+  <div class="filter-search"><i class="ti ti-search"></i><input type="text" name="search" class="form-control" placeholder="Cari no. rental..." value="<%= query?.search||'' %>"></div>
+  <select name="status" class="form-control" style="width:140px">
+    <option value="">Semua Status</option>
+    <% ['active','overdue','returned','cancelled'].forEach(s => { %><option value="<%= s %>" <%= query?.status===s?'selected':'' %>><%= s.charAt(0).toUpperCase()+s.slice(1) %></option><% }) %>
+  </select>
+  <button class="btn btn-secondary">Filter</button>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>No. Rental</th><th>Pelanggan</th><th>Total</th><th>Deposit</th><th>Mulai</th><th>Kembali</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% (rentals||[]).forEach(r => { %>
+        <tr>
+          <td class="mono text-xs fw-600"><a href="/rentals/<%= r.id %>"><%= r.rental_number %></a></td>
+          <td><%= r.customer?.name||'-' %></td>
+          <td class="fw-600"><%= formatRp(r.total_price) %></td>
+          <td class="text-sm"><%= formatRp(r.deposit) %></td>
+          <td class="text-xs"><%= r.start_date %></td>
+          <td class="text-xs <%= r.status==='overdue'?'color-red fw-700':'' %>"><%= r.expected_return_date %></td>
+          <td><span class="badge <%= r.status==='active'?'badge-green':r.status==='overdue'?'badge-red':r.status==='returned'?'badge-gray':'badge-amber' %>"><%= r.status %></span></td>
+          <td><a href="/rentals/<%= r.id %>" class="btn btn-xs btn-secondary"><i class="ti ti-eye"></i></a></td>
+        </tr>
+        <% }) %>
+        <% if (!rentals?.length) { %><tr><td colspan="8" style="text-align:center;padding:30px"><div class="text-muted">Belum ada rental</div></td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

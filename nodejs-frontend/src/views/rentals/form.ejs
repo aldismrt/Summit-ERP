@@ -1,0 +1,92 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/rentals">← Rental</a></div>
+<div style="max-width:800px">
+  <div class="page-header"><h1 class="page-title">Buat Rental Baru</h1></div>
+  <form id="rentalForm" method="POST" action="/rentals">
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-user"></i> Data Penyewa</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Pelanggan <span class="required">*</span></label>
+          <select name="customer_id" class="form-control" required>
+            <option value="">-- Pilih Pelanggan --</option>
+            <% customers.forEach(c => { %><option value="<%= c.id %>"><%= c.member_code %> — <%= c.name %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">No. KTP / Identitas</label><input type="text" name="id_card_number" class="form-control" placeholder="3301xxxxxxxxxxxx"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tanggal Mulai <span class="required">*</span></label><input type="date" name="start_date" id="startDate" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>" required oninput="calcRentalPrice()"></div>
+        <div class="form-group"><label class="form-label">Tanggal Kembali <span class="required">*</span></label><input type="date" name="expected_return_date" id="endDate" class="form-control" required oninput="calcRentalPrice()"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Deposit (Rp)</label><input type="number" name="deposit" class="form-control" placeholder="0" style="max-width:200px"></div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title"><i class="ti ti-tent"></i> Alat yang Disewa</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <select id="productSelect" class="form-control" style="flex:1">
+          <option value="">-- Pilih alat rentable --</option>
+          <% products.forEach(p => { %><option value="<%= p.id %>" data-name="<%= p.name %>" data-price="<%= p.rental_price_day %>" data-stock="<%= p.stock %>"><%= p.name %> (Rp <%= Number(p.rental_price_day).toLocaleString('id-ID') %>/hari · Stok: <%= p.stock %>)</option><% }) %>
+        </select>
+        <button type="button" onclick="addRentalItem()" class="btn btn-secondary"><i class="ti ti-plus"></i> Tambah</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alat</th><th>Qty</th><th>Harga/Hari</th><th>Hari</th><th class="td-right">Subtotal</th><th></th></tr></thead>
+          <tbody id="itemsBody"><tr id="emptyRow"><td colspan="6" class="text-muted text-sm" style="text-align:center;padding:16px">Belum ada item</td></tr></tbody>
+          <tfoot><tr><td colspan="4" class="td-right fw-700">TOTAL</td><td class="td-right fw-700 color-green" id="grandTotal">Rp 0</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <input type="hidden" name="items" id="itemsInput">
+    </div>
+    <div class="flex gap-8">
+      <a href="/rentals" class="btn btn-ghost">Batal</a>
+      <button type="submit" onclick="submitRental()" class="btn btn-primary"><i class="ti ti-tent"></i> Buat Rental</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>
+<script>
+let items = [];
+function getDays() {
+  const s = document.getElementById('startDate').value;
+  const e = document.getElementById('endDate').value;
+  if (!s || !e) return 1;
+  const diff = Math.ceil((new Date(e)-new Date(s))/(1000*60*60*24));
+  return diff > 0 ? diff : 1;
+}
+function addRentalItem() {
+  const sel = document.getElementById('productSelect');
+  const opt = sel.selectedOptions[0];
+  if (!opt || !opt.value) return;
+  const existing = items.find(i => i.product_id == opt.value);
+  if (existing) { existing.qty++; } else {
+    items.push({ product_id: opt.value, name: opt.dataset.name, qty: 1, price_per_day: parseFloat(opt.dataset.price), stock: parseInt(opt.dataset.stock) });
+  }
+  renderRentalItems(); sel.value = '';
+}
+function renderRentalItems() {
+  const days = getDays();
+  const body = document.getElementById('itemsBody');
+  if (!items.length) { body.innerHTML = ''; body.appendChild(document.getElementById('emptyRow')); calcRentalPrice(); return; }
+  body.innerHTML = items.map((item, i) => `<tr>
+    <td class="fw-600">${item.name}</td>
+    <td><input type="number" class="form-control" value="${item.qty}" min="1" max="${item.stock}" oninput="items[${i}].qty=parseInt(this.value)||1;renderRentalItems()" style="width:70px"></td>
+    <td class="text-sm">${formatRp(item.price_per_day)}</td>
+    <td class="text-sm">${days}</td>
+    <td class="td-right fw-600">${formatRp(item.price_per_day*item.qty*days)}</td>
+    <td><button type="button" onclick="items.splice(${i},1);renderRentalItems()" class="btn btn-xs btn-danger"><i class="ti ti-x"></i></button></td>
+  </tr>`).join('');
+  calcRentalPrice();
+}
+function calcRentalPrice() {
+  const days = getDays();
+  const total = items.reduce((s,i) => s+i.price_per_day*i.qty*days, 0);
+  document.getElementById('grandTotal').textContent = 'Rp '+total.toLocaleString('id-ID');
+  renderRentalItems();
+}
+function submitRental() {
+  if (!items.length) { alert('Tambahkan minimal 1 alat!'); return false; }
+  document.getElementById('itemsInput').value = JSON.stringify(items);
+}
+function formatRp(n) { return 'Rp '+Number(n||0).toLocaleString('id-ID'); }
+</script>

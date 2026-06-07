@@ -1,0 +1,45 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/suppliers">← Supplier</a></div>
+<div class="page-header">
+  <div><h1 class="page-title"><%= supplier.name %></h1><p class="page-subtitle mono"><%= supplier.code %></p></div>
+  <div class="flex gap-8">
+    <a href="/purchases/new" class="btn btn-primary"><i class="ti ti-shopping-cart"></i> Buat PO</a>
+    <a href="/suppliers/<%= supplier.id %>/edit" class="btn btn-warning"><i class="ti ti-edit"></i> Edit</a>
+  </div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Detail Supplier</span></div>
+    <div class="card-body">
+      <table style="width:100%;font-size:13px">
+        <tr><td class="text-muted" style="padding:5px 0;width:40%">Kontak</td><td><%= supplier.contact_person||'-' %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Telepon</td><td><%= supplier.phone||'-' %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Email</td><td><%= supplier.email||'-' %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Kota</td><td><%= supplier.city||'-' %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Alamat</td><td><%= supplier.address||'-' %></td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Termin</td><td><%= supplier.payment_terms %> hari</td></tr>
+        <tr><td class="text-muted" style="padding:5px 0">Bank</td><td><%= supplier.bank_name ? `${supplier.bank_name} — ${supplier.bank_account} (${supplier.bank_holder})` : '-' %></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="ti ti-shopping-cart"></i> Riwayat PO</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>No. PO</th><th>Total</th><th>Status</th><th>Tgl</th></tr></thead>
+        <tbody>
+          <% (supplier.purchase_orders||[]).slice(0,8).forEach(po => { %>
+          <tr>
+            <td class="mono text-xs"><a href="/purchases/<%= po.id %>"><%= po.po_number %></a></td>
+            <td class="fw-600 text-sm"><%= formatRp(po.total) %></td>
+            <td><span class="badge <%= po.status==='received'?'badge-green':po.status==='sent'?'badge-blue':'badge-gray' %>"><%= po.status %></span></td>
+            <td class="text-xs text-muted"><%= new Date(po.created_at).toLocaleDateString('id-ID') %></td>
+          </tr>
+          <% }) %>
+          <% if (!supplier.purchase_orders?.length) { %><tr><td colspan="4" class="text-muted text-sm" style="text-align:center;padding:16px">Belum ada PO</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

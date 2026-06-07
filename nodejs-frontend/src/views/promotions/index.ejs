@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">Promo & Diskon</h1></div>
+  <a href="/promotions/new" class="btn btn-primary"><i class="ti ti-plus"></i> Buat Promo</a>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kode</th><th>Nama</th><th>Tipe</th><th>Nilai</th><th>Min. Belanja</th><th>Berlaku</th><th>Penggunaan</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% (promos||[]).forEach(p => { %>
+        <tr>
+          <td class="mono fw-700 color-amber"><%= p.code %></td>
+          <td class="fw-600"><%= p.name %></td>
+          <td><span class="badge badge-blue"><%= p.type %></span></td>
+          <td class="fw-600"><%= p.type==='percentage' ? p.value+'%' : formatRp(p.value) %></td>
+          <td class="text-sm"><%= formatRp(p.min_purchase) %></td>
+          <td class="text-xs text-muted"><%= p.start_date %> s/d <%= p.end_date %></td>
+          <td class="text-sm"><%= p.usage_count %><%= p.usage_limit ? '/'+p.usage_limit : '' %></td>
+          <td><span class="badge <%= p.is_active ? 'badge-green' : 'badge-red' %>"><%= p.is_active ? 'Aktif' : 'Nonaktif' %></span></td>
+          <td><div class="flex gap-8">
+            <form method="POST" action="/promotions/<%= p.id %>?_method=PUT" style="display:inline">
+              <input type="hidden" name="is_active" value="<%= p.is_active ? 'off' : 'on' %>">
+              <button class="btn btn-xs btn-warning"><i class="ti ti-<%= p.is_active ? 'eye-off' : 'eye' %>"></i></button>
+            </form>
+            <form method="POST" action="/promotions/<%= p.id %>?_method=DELETE" onsubmit="return confirmDelete('<%= p.code %>')" style="display:inline">
+              <button class="btn btn-xs btn-danger"><i class="ti ti-trash"></i></button>
+            </form>
+          </div></td>
+        </tr>
+        <% }) %>
+        <% if (!promos?.length) { %><tr><td colspan="9" style="text-align:center;padding:30px"><div class="text-muted">Belum ada promo</div></td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

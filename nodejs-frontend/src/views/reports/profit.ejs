@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<div class="breadcrumb"><a href="/reports">← Laporan</a></div>
+<div class="page-header"><h1 class="page-title">Laporan Laba Rugi</h1></div>
+<form class="filter-bar" method="GET">
+  <div class="form-group" style="margin:0"><label class="form-label" style="margin-bottom:4px">Dari</label><input type="date" name="from" class="form-control" value="<%= query?.from || new Date(new Date().setDate(1)).toISOString().split('T')[0] %>"></div>
+  <div class="form-group" style="margin:0"><label class="form-label" style="margin-bottom:4px">Sampai</label><input type="date" name="to" class="form-control" value="<%= query?.to || new Date().toISOString().split('T')[0] %>"></div>
+  <div style="align-self:flex-end"><button class="btn btn-secondary">Tampilkan</button></div>
+</form>
+<% if (report) { %>
+<div class="stats-grid">
+  <div class="stat-card c-green"><div class="stat-label">Revenue (Penjualan)</div><div class="stat-value" style="font-size:15px color-green"><%= formatRp(report.revenue||0) %></div></div>
+  <div class="stat-card c-red"><div class="stat-label">HPP (Harga Pokok)</div><div class="stat-value" style="font-size:15px"><%= formatRp(report.cogs||0) %></div></div>
+  <div class="stat-card c-blue"><div class="stat-label">Gross Profit</div><div class="stat-value" style="font-size:15px"><%= formatRp(report.gross_profit||0) %></div></div>
+  <div class="stat-card c-amber">
+    <div class="stat-label">Margin (%)</div>
+    <div class="stat-value"><%= report.revenue > 0 ? ((report.gross_profit/report.revenue)*100).toFixed(1)+'%' : '0%' %></div>
+  </div>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

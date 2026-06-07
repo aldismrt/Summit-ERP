@@ -1,0 +1,60 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div><h1 class="page-title">Produk</h1><p class="page-subtitle">Total <%= meta?.total || 0 %> produk</p></div>
+  <div class="flex gap-8">
+    <a href="/products?low_stock=true" class="btn btn-warning btn-sm"><i class="ti ti-alert-triangle"></i> Stok Menipis</a>
+    <a href="/products/new" class="btn btn-primary"><i class="ti ti-plus"></i> Tambah Produk</a>
+  </div>
+</div>
+<form class="filter-bar" method="GET">
+  <div class="filter-search"><i class="ti ti-search"></i><input type="text" name="search" class="form-control" placeholder="Cari produk..." value="<%= query.search || '' %>"></div>
+  <select name="category_id" class="form-control" style="width:160px">
+    <option value="">Semua Kategori</option>
+    <% categories.forEach(c => { %><option value="<%= c.id %>" <%= query.category_id == c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+  </select>
+  <select name="sort_by" class="form-control" style="width:130px">
+    <option value="name" <%= query.sort_by==='name'?'selected':'' %>>Nama</option>
+    <option value="sell_price" <%= query.sort_by==='sell_price'?'selected':'' %>>Harga</option>
+    <option value="stock" <%= query.sort_by==='stock'?'selected':'' %>>Stok</option>
+  </select>
+  <button class="btn btn-secondary">Filter</button>
+  <a href="/products" class="btn btn-ghost">Reset</a>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kode</th><th>Produk</th><th>Kategori</th><th>Harga Jual</th><th>Stok</th><th>Sewa/Hari</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <% if (!products?.length) { %>
+        <tr><td colspan="8" style="text-align:center;padding:30px"><div class="empty-state"><div class="empty-icon">📦</div><h3>Belum ada produk</h3></div></td></tr>
+        <% } %>
+        <% (products || []).forEach(p => { %>
+        <tr>
+          <td class="td-mono"><%= p.code %></td>
+          <td><div class="fw-600"><%= p.name %></div><div class="text-xs text-muted"><%= p.brand || '' %></div></td>
+          <td><span class="badge badge-blue"><%= p.category?.name || '-' %></span></td>
+          <td class="fw-600 color-green"><%= formatRp(p.sell_price) %></td>
+          <td><span class="<%= p.stock <= p.stock_min ? 'color-red fw-700' : '' %>"><%= p.stock %> <%= p.unit %></span></td>
+          <td class="text-sm"><%= p.is_rentable ? formatRp(p.rental_price_day) : '<span class="text-muted">-</span>' %></td>
+          <td><span class="badge <%= p.is_active ? 'badge-green' : 'badge-gray' %>"><%= p.is_active ? 'Aktif' : 'Nonaktif' %></span></td>
+          <td>
+            <div class="flex gap-8">
+              <a href="/products/<%= p.id %>" class="btn btn-xs btn-secondary"><i class="ti ti-eye"></i></a>
+              <a href="/products/<%= p.id %>/edit" class="btn btn-xs btn-warning"><i class="ti ti-edit"></i></a>
+              <form method="POST" action="/products/<%= p.id %>?_method=DELETE" onsubmit="return confirmDelete('<%= p.name %>')" style="display:inline">
+                <button class="btn btn-xs btn-danger"><i class="ti ti-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% if (meta?.last_page > 1) { %>
+<div class="pagination">
+  <% for(let i=1;i<=meta.last_page;i++) { %><a href="?page=<%= i %>&search=<%= query.search||'' %>&category_id=<%= query.category_id||'' %>" class="page-btn <%= meta.current_page===i?'active':'' %>"><%= i %></a><% } %>
+</div>
+<% } %>
+<%- include('../partials/footer') %>
